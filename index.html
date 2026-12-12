@@ -9,14 +9,11 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
 body{background:#0b0f17;color:#fff;padding:16px;max-width:480px;margin:auto}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.bal-wrap{display:flex;align-items:center;gap:8px;margin-top:2px}
-.bal{font-size:17px;font-weight:800;color:#fbbf24;font-variant-numeric:tabular-nums;transition:transform 0.2s}
+.bal{font-size:16px;font-weight:800;color:#fbbf24;transition:transform .2s}
 .bal.pop{transform:scale(1.12);color:#00e676}
-.toast-add{font-size:11px;font-weight:700;color:#00e676;background:rgba(0,230,118,0.12);border:1px solid rgba(0,230,118,0.3);padding:2px 6px;border-radius:8px;opacity:0;transform:translateY(4px);transition:all 0.3s ease}
-.toast-add.show{opacity:1;transform:translateY(0)}
 .xp{background:#161b26;border:1px solid #262e3d;padding:6px 12px;border-radius:20px;font-size:12px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#141923;border:1px solid #222938;border-radius:16px;padding:4px;margin-bottom:18px;gap:2px}
-.tab{padding:10px 2px;border-radius:12px;text-align:center;font-size:11px;font-weight:600;color:#8b95a5;cursor:pointer;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#141923;border:1px solid #222938;border-radius:16px;padding:4px;margin-bottom:18px}
+.tab{padding:10px 2px;border-radius:12px;text-align:center;font-size:11px;font-weight:600;color:#8b95a5;cursor:pointer}
 .tab.active{background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff}
 .panel{display:none}.panel.active{display:block}
 .card{background:#141923;border:1px solid #222938;border-radius:16px;padding:16px;margin-bottom:12px}
@@ -30,26 +27,16 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
 .plat{background:#0b0f17;border:1px solid #262e3d;padding:10px;border-radius:10px;text-align:center;font-size:12px;cursor:pointer}
 .plat.active{border-color:#00d2ff;background:#162234}
 .w-box{background:#0b0f17;border:1px dashed #2d3748;padding:10px;border-radius:10px;font-size:11px;word-break:break-all;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.mine-box{background:#0b0f17;border:1px solid #262e3d;border-radius:14px;padding:18px;text-align:center;margin:12px 0;position:relative;overflow:hidden}
-.mine-box.running{border-color:#00d2ff;box-shadow:0 0 18px rgba(0,210,255,0.15)}
-.mine-counter{font-size:26px;font-weight:800;color:#00e676;font-variant-numeric:tabular-nums;margin:6px 0}
-.mine-sub{font-size:12px;color:#8b95a5}
-.prog-bg{width:100%;height:8px;background:#1c2331;border-radius:10px;overflow:hidden;margin-top:12px}
-.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#00d2ff,#c026d3);transition:width 0.4s linear}
-.badge-live{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;background:#1c2331;color:#8b95a5;margin-bottom:6px}
-.badge-live.on{background:rgba(0,230,118,0.15);color:#00e676;border:1px solid rgba(0,230,118,0.3)}
+.m-box{background:#0b0f17;border:1px solid #262e3d;border-radius:14px;padding:16px;text-align:center;margin:12px 0}
+.m-val{font-size:24px;font-weight:800;color:#00e676;margin:6px 0}
+.p-bar{width:100%;height:6px;background:#1c2331;border-radius:6px;overflow:hidden;margin-top:10px}
+.p-fill{height:100%;width:0%;background:linear-gradient(90deg,#00d2ff,#c026d3)}
 </style>
 </head>
 <body>
 
 <div class="top">
-  <div>
-    <b>💎 GameLevel</b>
-    <div class="bal-wrap">
-      <div class="bal" id="bal">0.0000 USDT</div>
-      <div class="toast-add" id="toastAdd">+0.0000</div>
-    </div>
-  </div>
+  <div><b>💎 GameLevel</b><div class="bal" id="bal">0.0000 USDT</div></div>
   <div class="xp" id="xp">Lvl 1 • 0 XP</div>
 </div>
 
@@ -93,18 +80,15 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
 
 <div class="panel" id="p2">
   <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h3>Ad-Power USDT Mining</h3>
-      <span style="font-size:11px;color:#00d2ff;font-weight:700" id="mRateTxt">0.0050 USDT / 4h</span>
+    <div style="display:flex;justify-content:space-between"><h3>Ad-Power Mining</h3><b style="font-size:12px;color:#00d2ff" id="mRate">0.0050 USDT/4h</b></div>
+    <p style="font-size:12px;color:#8b95a5;margin-top:6px">Watch an ad to activate 4h USDT mining. Level up for faster speed.</p>
+    <div class="m-box">
+      <div style="font-size:11px;color:#8b95a5" id="mStat">PAUSED</div>
+      <div class="m-val" id="mVal">0.000000 USDT</div>
+      <div style="font-size:12px;color:#8b95a5" id="mTime">Watch ad to start</div>
+      <div class="p-bar"><div class="p-fill" id="mBar"></div></div>
     </div>
-    <p style="font-size:12px;color:#8b95a5;margin-top:6px">Watch a sponsored ad to activate 4 hours of mining power. Higher levels increase your mining speed.</p>
-    <div class="mine-box" id="mineBox">
-      <div class="badge-live" id="mineBadge">● PAUSED</div>
-      <div class="mine-counter" id="mineVal">0.000000 USDT</div>
-      <div class="mine-sub" id="mineTime">Open the ad to start mining</div>
-      <div class="prog-bg"><div class="prog-fill" id="mineProg"></div></div>
-    </div>
-    <button class="b-grad" style="margin-bottom:0" id="mineBtn" onclick="handleMining()">📺 Watch Ad & Start Mining</button>
+    <button class="b-grad" style="margin-bottom:0" id="mBtn" onclick="mine()">📺 Watch Ad & Start Mining</button>
   </div>
 </div>
 
@@ -118,26 +102,15 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
 </div>
 
 <script>
-var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-if (tg) tg.expand();
+const tg = window.Telegram?.WebApp; if(tg) tg.expand();
+const ADMIN = "Tuncay3615", BOT = "GameLevel_bot", AD_URL = "https://t.me";
+const uid = tg?.initDataUnsafe?.user?.id || Math.floor(100000+Math.random()*900000);
+const refUrl = "https://t.me"+BOT+"?start=ref_"+uid;
+let bal = parseFloat(localStorage.getItem('b')||'0'), xp = parseInt(localStorage.getItem('x')||'0');
+let done = JSON.parse(localStorage.getItem('d')||'[]'), plat='YouTube', rate=40;
+const M_DUR = 14400000; let mStart = parseInt(localStorage.getItem('ms')||'0');
 
-var ADMIN = "Tuncay3615";
-var BOT = "GameLevel_bot";
-var SPONSOR_AD_URL = "https://t.me";
-
-var uid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : Math.floor(100000 + Math.random() * 900000);
-var refUrl = "https://t.me" + BOT + "?start=ref_" + uid;
-
-var bal = parseFloat(localStorage.getItem('b') || '0');
-var xp = parseInt(localStorage.getItem('x') || '0');
-var done = JSON.parse(localStorage.getItem('d') || '[]');
-var plat = 'YouTube';
-var rate = 40;
-
-var MINE_DURATION = 4 * 60 * 60 * 1000;
-var mineStart = parseInt(localStorage.getItem('mStart') || '0');
-
-var tasks = [
+const tasks = [
   {id:1, t:"Subscribe YouTube Channel", r:0.025, u:"https://youtube.com"},
   {id:2, t:"Follow on TikTok", r:0.020, u:"https://tiktok.com"},
   {id:3, t:"Follow on Instagram", r:0.015, u:"https://instagram.com"},
@@ -145,51 +118,58 @@ var tasks = [
   {id:5, t:"Like YouTube Video", r:0.025, u:"https://youtube.com"}
 ];
 
-function addBalanceAnimated(amount, xpGain) {
-  var startBal = bal;
-  bal = parseFloat((bal + amount).toFixed(6));
-  xp += (xpGain || 0);
-  localStorage.setItem('b', bal);
-  localStorage.setItem('x', xp);
+function animBal(add, addXp){
+  const s = bal; bal = parseFloat((bal+add).toFixed(6)); xp += addXp;
+  localStorage.setItem('b',bal); localStorage.setItem('x',xp);
+  const el = document.getElementById('bal'); el.classList.add('pop');
+  let i = 0; const iv = setInterval(()=>{
+    i++; el.innerText = (s + (bal-s)*(i/15)).toFixed(4) + " USDT";
+    if(i>=15){ clearInterval(iv); el.classList.remove('pop'); ui(); }
+  }, 35);
+}
 
-  var balEl = document.getElementById('bal');
-  var toastEl = document.getElementById('toastAdd');
-  balEl.classList.add('pop');
-  toastEl.innerText = "+" + amount.toFixed(4) + " USDT";
-  toastEl.classList.add('show');
+function mRew(){ return 0.005 * (1 + Math.floor(xp/1000)*0.2); }
 
-  var duration = 650;
-  var startTime = performance.now();
+function ui(){
+  document.getElementById('bal').innerText = bal.toFixed(4)+" USDT";
+  document.getElementById('xp').innerText = "Lvl "+(Math.floor(xp/1000)+1)+" • "+xp+" XP";
+  document.getElementById('mRate').innerText = mRew().toFixed(4)+" USDT/4h";
+  document.getElementById('tList').innerHTML = tasks.map(x=>{
+    const ok = done.includes(x.id);
+    return `<div class="task"><div><b style="font-size:13px">${x.t}</b><br><span style="color:#fbbf24;font-size:12px">+${x.r.toFixed(3)} USDT</span></div><button class="b-dark" style="padding:8px 14px" id="b${x.id}" onclick="run(${x.id},'${x.u}',${x.r})">${ok?'✓ Done':'Open'}</button></div>`;
+  }).join('');
+}
 
-  function step(now) {
-    var progress = Math.min((now - startTime) / duration, 1);
-    var current = startBal + (bal - startBal) * progress;
-    balEl.innerText = current.toFixed(4) + " USDT";
-    if (progress < 1) {
-      requestAnimationFrame(step);
-    } else {
-      balEl.innerText = bal.toFixed(4) + " USDT";
-      setTimeout(function() { balEl.classList.remove('pop'); }, 200);
-    }
+function run(id,u,r){
+  if(done.includes(id)) return;
+  tg?.openLink ? tg.openLink(u) : window.open(u,'_blank');
+  document.getElementById('b'+id).innerText="5s...";
+  setTimeout(()=>{ done.push(id); localStorage.setItem('d',JSON.stringify(done)); animBal(r,50); },5000);
+}
+
+function mTick(){
+  const st=document.getElementById('mStat'), vl=document.getElementById('mVal'), tm=document.getElementById('mTime'), br=document.getElementById('mBar'), bt=document.getElementById('mBtn');
+  if(!mStart){ st.innerText="PAUSED"; vl.innerText="0.000000 USDT"; tm.innerText="Watch ad to start"; br.style.width="0%"; bt.innerText="📺 Watch Ad & Start Mining"; return; }
+  const el = Math.min(Date.now()-mStart, M_DUR), rt = el/M_DUR, cur = mRew()*rt;
+  vl.innerText = cur.toFixed(6)+" USDT"; br.style.width = (rt*100).toFixed(1)+"%";
+  if(el>=M_DUR){ st.innerText="COMPLETED"; tm.innerText="Ready to claim!"; bt.innerText="💰 Claim +"+cur.toFixed(4)+" USDT"; }
+  else {
+    st.innerText="MINING ACTIVE";
+    const s = Math.ceil((M_DUR-el)/1000);
+    tm.innerText = Math.floor(s/3600)+"h "+Math.floor((s%3600)/60)+"m "+(s%60)+"s left";
+    bt.innerText = "⏳ Mining ("+cur.toFixed(4)+" USDT)";
   }
-  requestAnimationFrame(step);
-  setTimeout(function() { toastEl.classList.remove('show'); }, 2200);
-  ui();
 }
 
-function getLevel() {
-  return Math.floor(xp / 1000) + 1;
+function mine(){
+  if(!mStart){
+    tg?.openLink ? tg.openLink(AD_URL) : window.open(AD_URL,'_blank');
+    document.getElementById('mBtn').innerText="Verifying (5s)...";
+    setTimeout(()=>{ mStart=Date.now(); localStorage.setItem('ms',mStart); mTick(); },5000);
+  } else if(Date.now()-mStart >= M_DUR){
+    const r = mRew(); mStart=0; localStorage.setItem('ms','0'); animBal(r,100); mTick();
+  } else { alert("Mining in progress!"); }
 }
+setInterval(mTick,1000);
 
-function getMiningRewardPerCycle() {
-  var lvl = getLevel();
-  return 0.0050 * (1 + (lvl - 1) * 0.2);
-}
-
-function ui() {
-  document.getElementById('bal').innerText = bal.toFixed(4) + " USDT";
-  document.getElementById('xp').innerText = "Lvl " + getLevel() + " • " + xp + " XP";
-  document.getElementById('mRateTxt').innerText = getMiningRewardPerCycle().toFixed(4) + " USDT / 4h";
-
-  var listEl = document.getElementById('tList');
-  listEl.innerHTML = '';
+function go(i){
