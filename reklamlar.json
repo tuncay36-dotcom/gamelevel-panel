@@ -1,0 +1,4 @@
+[
+  { "id": "g1", "platform": "YouTube", "tur": "izle", "url": "https://youtube.com" },
+  { "id": "g2", "platform": "TikTok", "tur": "takip", "url": "https://tiktok.com" }
+]
