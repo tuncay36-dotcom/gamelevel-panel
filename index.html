@@ -42,8 +42,8 @@ input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;p
 <div class="panel" id="p1">
   <div class="card" style="border-color:#fbbf24">
     <h3>🎬 Watch Ad & Earn (Unlimited)</h3>
-    <p style="color:#fbbf24;font-weight:800;margin:6px 0">+0.002 USDT per ad</p>
-    <button class="btn b-grn" id="mBtn" onclick="watchMonetag()">▶️ WATCH AD (+0.008 USDT)</button>
+    <p style="color:#fbbf24;font-weight:800;margin:6px 0">+0.003 USDT per ad</p>
+    <button class="btn b-grn" id="mBtn" onclick="watchMonetag()">▶️ WATCH AD (+0.003 USDT)</button>
   </div>
   <button class="btn b-grad" style="margin:0 0 12px" onclick="tog('adBox')">📢 ADVERTISE (BALANCE / USDT)</button>
   <div class="card" id="adBox" style="display:none">
@@ -54,7 +54,7 @@ input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;p
     </select>
     <input id="oUrl" placeholder="Paste Channel / Video Link">
     <input type="number" id="oQty" value="500" oninput="calc()" placeholder="Quantity">
-    <div style="margin-top:10px;font-size:16px">Total: <b style="color:#00e676" id="tot">20.00 USDT</b></div>
+    <div style="margin-top:10px;font-size:16px">Total: <b style="color:#00e676" id="tot">2.00 USDT</b></div>
     <button class="btn b-grn" onclick="sendAd(true)">💎 PAY WITH EARNED BALANCE</button>
     <div class="w-box">OR Pay USDT (TRC20):<br><b id="wAd">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</b></div>
     <button class="btn b-dark" onclick="copyW()">📋 COPY USDT ADDRESS</button>
@@ -132,7 +132,7 @@ async function loadAll(){
       ac++;const d=!!doneMap[k];
       box.innerHTML+=x.plat==='YouTube'
         ?`<div class="card"><h3>▶️ Watch ${x.plat} (20s)</h3><p style="color:#fbbf24;font-weight:800;margin:6px 0">+0.025 USDT (${rem}/${tot})</p><button class="btn b-cyan" id="b_${k}" ${d?'disabled':''} onclick="watch('${k}','${x.url}')">${d?'✅ COMPLETED':'▶️ WATCH 20 SECONDS'}</button></div>`
-        :`<div class="card"><h3>🔔 Follow ${x.plat}</h3><div class="badge">📸 SCREENSHOT REQUIRED</div><p style="color:#fbbf24;font-weight:800;margin-bottom:6px">+0.050 USDT (${rem}/${tot})</p><button class="btn b-dark" ${d?'disabled':''} onclick="window.open('${x.url}','_blank')">1. GO & FOLLOW</button><input type="file" id="f_${k}" accept="image/*" ${d?'disabled':''}><button class="btn b-grad" id="s_${k}" ${d?'disabled':''} onclick="sendSS('${k}','${x.plat}')">${d?'✅ PROOF SENT':'2. UPLOAD & SEND PROOF'}</button></div>`;
+        :`<div class="card"><h3>🔔 Follow ${x.plat}</h3><div class="badge">📸 SCREENSHOT REQUIRED</div><p style="color:#fbbf24;font-weight:800;margin-bottom:6px">+0.003 USDT (${rem}/${tot})</p><button class="btn b-dark" ${d?'disabled':''} onclick="window.open('${x.url}','_blank')">1. GO & FOLLOW</button><input type="file" id="f_${k}" accept="image/*" ${d?'disabled':''}><button class="btn b-grad" id="s_${k}" ${d?'disabled':''} onclick="sendSS('${k}','${x.plat}')">${d?'✅ PROOF SENT':'2. UPLOAD & SEND PROOF'}</button></div>`;
     }
   });
   if(!ac)box.innerHTML='<div class="card" style="text-align:center;color:#9ca3af">No active tasks right now.</div>';
