@@ -1,29 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GameLevel</title>
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#0b0f17;color:#fff;padding:16px;max-width:480px;margin:auto}
+body{background:#0b0f17;color:#fff;padding:16px;max-width:480px;margin:auto;font-size:16px}
 .bal{font-size:24px;font-weight:900;color:#fbbf24;margin-bottom:16px}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#141923;padding:6px;border-radius:14px;margin-bottom:16px}
-.tab{padding:14px 4px;border-radius:10px;text-align:center;font-weight:800;color:#9ca3af;cursor:pointer}
+.tab{padding:14px 4px;border-radius:10px;text-align:center;font-size:15px;font-weight:800;color:#9ca3af;cursor:pointer}
 .tab.active{background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff}
 .panel{display:none}.panel.active{display:block}
 .card{background:#141923;border:1px solid #262e3d;border-radius:16px;padding:18px;margin-bottom:14px}
 .btn{width:100%;padding:16px;border-radius:12px;font-size:16px;font-weight:800;border:none;cursor:pointer;margin-top:10px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
 .b-cyan{background:#00d2ff;color:#000}.b-dark{background:#1f2937;color:#fff;border:1px solid #374151}
-.b-grad{background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff}
+.b-grad{background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff}.b-red{background:#991b1b;color:#fff}
 .badge{display:inline-block;background:#7f1d1d;color:#fca5a5;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:800;margin:8px 0}
 input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;padding:14px;border-radius:10px;font-size:16px;margin-top:8px}
 .w-box{background:#0b0f17;padding:12px;border-radius:10px;font-size:13px;word-break:break-all;margin-top:10px;border:1px dashed #4b5563}
 </style>
 </head>
 <body>
-<div><b>💎 GameLevel</b><div class="bal" id="bal">0.000 USDT</div></div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+  <div><b>💎 GameLevel</b><div class="bal" id="bal">Loading...</div></div>
+  <button id="admBtn" style="display:none;padding:8px 12px;border-radius:8px;background:#c026d3;color:#fff;border:none;font-weight:800" onclick="tab(3)">👑 ADMIN</button>
+</div>
 <div class="tabs">
   <div class="tab active" onclick="tab(0)">👥 Referrals</div>
   <div class="tab" onclick="tab(1)">🏆 Tasks</div>
@@ -39,21 +42,23 @@ input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;p
   </div>
 </div>
 <div class="panel" id="p1">
-  <button class="btn b-grad" style="margin:0 0 14px" onclick="togAd()">📢 ADVERTISE (USDT ONLY)</button>
+  <button class="btn b-grad" style="margin-top:0;margin-bottom:14px" onclick="togAd()">📢 ADVERTISE (CREATE TASK)</button>
   <div class="card" id="adBox" style="display:none">
-    <h3>Order Followers / Views</h3>
+    <h3>Create User Task</h3>
     <select id="plat" onchange="calc()">
-      <option value="40">YouTube (1K = 40 USDT)</option><option value="30">TikTok (1K = 30 USDT)</option>
-      <option value="25">Instagram (1K = 25 USDT)</option><option value="25">Telegram (1K = 25 USDT)</option>
+      <option value="40">YouTube View/Sub (1K = 40 USDT)</option>
+      <option value="30">TikTok Follow (1K = 30 USDT)</option>
+      <option value="25">Instagram Follow (1K = 25 USDT)</option>
+      <option value="25">Telegram Join (1K = 25 USDT)</option>
     </select>
     <input id="oUrl" placeholder="Paste Channel / Video Link">
     <input type="number" id="oQty" value="500" oninput="calc()" placeholder="Quantity">
     <div style="margin-top:12px;font-size:18px">Total: <b style="color:#00e676" id="tot">20.00 USDT</b></div>
     <div class="w-box">USDT (TRC20):<br><b id="wAd">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</b></div>
     <button class="btn b-dark" onclick="copyW()">📋 COPY USDT ADDRESS</button>
-    <button class="btn b-cyan" onclick="sendAd()">✅ I PAID, SEND ORDER</button>
+    <button class="btn b-cyan" onclick="sendAd()">✅ I PAID, SUBMIT FOR APPROVAL</button>
   </div>
-  <div id="adList"></div>
+  <div id="taskList"><p style="color:#9ca3af;text-align:center">Loading approved tasks...</p></div>
 </div>
 <div class="panel" id="p2">
   <div class="card">
@@ -63,40 +68,69 @@ input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;p
     <button class="btn b-cyan" onclick="wd()">💸 REQUEST WITHDRAW</button>
   </div>
 </div>
+<div class="panel" id="p3"><div id="admList"></div></div>
 <script>
 const tg=window.Telegram?.WebApp;if(tg)tg.expand();
-const BASE="https://t.me",ADMIN="Tuncay3615",BOT="GameLevel_bot";
-const uid=tg?.initDataUnsafe?.user?.id||Math.floor(100000+Math.random()*900000);
-const ref=BASE+BOT+"?start=ref_"+uid;
-let bal=parseFloat(localStorage.getItem('b')||'0');
-document.getElementById('rLink').value=ref;document.getElementById('bal').innerText=bal.toFixed(3)+" USDT";
+const DB="https://gamelevel-5ce18-default-rtdb.firebaseio.com",BASE="https://t.me",ADMIN="Tuncay3615",BOT="GameLevel_bot";
+const uid=String(tg?.initDataUnsafe?.user?.id||localStorage.getItem('gid')||Math.floor(100000+Math.random()*900000));
+localStorage.setItem('gid',uid);
+if(tg?.initDataUnsafe?.user?.username===ADMIN||uid==="BURAYA_ADMIN_ID_YAZ")document.getElementById('admBtn').style.display='block';
+const ref=BASE+BOT+"?start=ref_"+uid;let bal=0,done={},invBy="";
+document.getElementById('rLink').value=ref;
 
-fetch('reklamlar.json?t='+Date.now()).then(r=>r.json()).then(l=>{
-  const box=document.getElementById('adList'),v=Array.isArray(l)?l.filter(x=>x?.id&&x?.url?.startsWith('http')):[];
-  if(!v.length){box.innerHTML=`<div class="card" style="text-align:center;color:#9ca3af">No active tasks right now.</div>`;return;}
-  v.forEach(x=>{
-    const d=localStorage.getItem('d_'+x.id)==='1';
-    box.innerHTML+=x.tur==='izle'
-      ?`<div class="card"><h3>▶️ Watch ${x.platform} (20s)</h3><p style="color:#fbbf24;font-weight:800;margin:6px 0">+0.025 USDT</p><button class="btn b-cyan" id="b_${x.id}" ${d?'disabled':''} onclick="watch('${x.id}','${x.url}')">${d?'✅ COMPLETED':'▶️ WATCH 20 SECONDS'}</button></div>`
-      :`<div class="card"><h3>🔔 Follow ${x.platform}</h3><div class="badge">📸 SCREENSHOT REQUIRED</div><p style="color:#fbbf24;font-weight:800;margin-bottom:6px">+0.050 USDT</p><button class="btn b-dark" ${d?'disabled':''} onclick="window.open('${x.url}','_blank')">1. GO & FOLLOW</button><input type="file" id="f_${x.id}" accept="image/*" ${d?'disabled':''}><button class="btn b-grad" id="s_${x.id}" ${d?'disabled':''} onclick="sendSS('${x.id}','${x.platform}')">${d?'✅ PROOF SENT':'2. UPLOAD & SEND PROOF'}</button></div>`;
-  });
-}).catch(()=>document.getElementById('adList').innerHTML=`<div class="card" style="text-align:center;color:#9ca3af">No active tasks right now.</div>`);
+async function sync(){
+  const startParam=tg?.initDataUnsafe?.start_param||"";
+  const refId=startParam.startsWith("ref_")?startParam.replace("ref_",""):"";
+  try{
+    const r=await fetch(`${DB}/users/${uid}.json`),d=await r.json();
+    if(d&&typeof d.balance==='number'){bal=d.balance;done=d.done||{};invBy=d.invBy||"";}
+    else{invBy=(refId&&refId!==uid)?refId:"";await fetch(`${DB}/users/${uid}.json`,{method:'PUT',body:JSON.stringify({balance:0,done:{},invBy})});}
+  }catch(e){bal=parseFloat(localStorage.getItem('b')||'0');}
+  document.getElementById('bal').innerText=bal.toFixed(3)+" USDT";
+  loadTasks();
+}
+async function save(nb,tid,rew){
+  bal=parseFloat(nb.toFixed(3));if(tid)done[tid]=true;localStorage.setItem('b',bal);
+  document.getElementById('bal').innerText=bal.toFixed(3)+" USDT";
+  fetch(`${DB}/users/${uid}.json`,{method:'PATCH',body:JSON.stringify({balance:bal,done})}).catch(()=>{});
+  if(invBy&&rew){
+    const r=await fetch(`${DB}/users/${invBy}/balance.json`),ib=await r.json();
+    if(typeof ib==='number')fetch(`${DB}/users/${invBy}.json`,{method:'PATCH',body:JSON.stringify({balance:parseFloat((ib+rew*0.15).toFixed(3))})});
+  }
+}
+async function loadTasks(){
+  const box=document.getElementById('taskList'),abox=document.getElementById('admList');
+  try{
+    const r=await fetch(`${DB}/tasks.json`),d=await r.json();
+    const all=d?Object.entries(d).reverse():[];
+    const act=all.filter(([id,t])=>t.active===true&&!done[id]);
+    box.innerHTML=act.length?act.map(([id,t])=>`<div class="card" id="c_${id}"><h3>🎯 ${t.plat} Task</h3><div class="badge">📸 SCREENSHOT OR 20S VIEW</div><p style="color:#fbbf24;font-weight:800;margin-bottom:6px">+${t.reward} USDT (${t.qty} left)</p><button class="btn b-cyan" id="b_${id}" onclick="doTask('${id}','${t.url}',${t.reward},${t.qty})">▶️ START TASK</button><input type="file" id="f_${id}" accept="image/*"><button class="btn b-dark" onclick="sendProof('${id}','${t.url}')">📤 SEND SCREENSHOT PROOF</button></div>`).join(''):'<div class="card"><p style="color:#9ca3af;text-align:center">No new tasks available right now.</p></div>';
+    abox.innerHTML=all.map(([id,t])=>`<div class="card"><b>${t.plat} (${t.qty})</b> - ${t.active?'✅ LIVE':'⏳ PENDING'}<br><small style="word-break:break-all">${t.url}</small><button class="btn b-cyan" onclick="admAct('${id}',true)">✅ APPROVE</button><button class="btn b-red" onclick="admAct('${id}',false)">🗑️ DELETE</button></div>`).join('')||'<div class="card">No tasks</div>';
+  }catch(e){box.innerHTML='<p style="color:#fca5a5">Failed to load tasks.</p>';}
+}
+async function admAct(id,ok){await fetch(`${DB}/tasks/${id}.json`,{method:ok?'PATCH':'DELETE',body:ok?JSON.stringify({active:true}):null});loadTasks();}
+sync();
 
-const go=u=>tg?tg.openTelegramLink(u):window.open(u);
 function tab(n){document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));}
 function copyR(){const e=document.getElementById('rLink');e.select();navigator.clipboard?.writeText(ref);document.execCommand('copy');tg?tg.showAlert("Copied!"):alert("Copied!");}
-function shareR(){go(BASE+"share/url?url="+encodeURIComponent(ref)+"&text="+encodeURIComponent("Join GameLevel and earn USDT!"));}
+function shareR(){const u=BASE+"share/url?url="+encodeURIComponent(ref)+"&text="+encodeURIComponent("Join GameLevel and earn USDT!");tg?tg.openTelegramLink(u):window.open(u);}
 function togAd(){const b=document.getElementById('adBox');b.style.display=b.style.display==='none'?'block':'none';}
-function calc(){document.getElementById('tot').innerText=(((parseFloat(document.getElementById('oQty').value)||0)/1000)*parseFloat(document.getElementById('plat').value)).toFixed(2)+" USDT";}
+function calc(){const r=+document.getElementById('plat').value,q=+document.getElementById('oQty').value||0;document.getElementById('tot').innerText=((q/1000)*r).toFixed(2)+" USDT";}
 function copyW(){navigator.clipboard?.writeText(document.getElementById('wAd').innerText);tg?tg.showAlert("Address Copied!"):alert("Address Copied!");}
-function sendAd(){const u=document.getElementById('oUrl').value;if(!u)return alert("Enter link!");go(BASE+ADMIN+"?text="+encodeURIComponent("NEW AD ORDER\nLink: "+u+"\nQty: "+document.getElementById('oQty').value+"\nPaid: "+document.getElementById('tot').innerText));}
-function watch(id,url){
-  const b=document.getElementById('b_'+id);if(b.disabled||localStorage.getItem('d_'+id)==='1')return;
-  b.disabled=true;window.open(url,"_blank");let s=20;
-  const iv=setInterval(()=>{b.innerText="⏳ WAIT "+s+"s...";if(--s<0){clearInterval(iv);if(localStorage.getItem('d_'+id)!=='1'){localStorage.setItem('d_'+id,'1');bal=parseFloat((bal+0.025).toFixed(3));localStorage.setItem('b',bal);document.getElementById('bal').innerText=bal.toFixed(3)+" USDT";}b.innerText="✅ COMPLETED";}},1000);
+async function sendAd(){
+  const sel=document.getElementById('plat'),plat=sel.options[sel.selectedIndex].text.split(' ')[0];
+  const u=document.getElementById('oUrl').value,q=+document.getElementById('oQty').value,t=document.getElementById('tot').innerText;
+  if(!u||q<10)return alert("Enter valid link and quantity!");
+  const rew=((+sel.value/1000)*0.5).toFixed(3);
+  await fetch(`${DB}/tasks.json`,{method:'POST',body:JSON.stringify({plat,url:u,qty:q,reward:rew,owner:uid,active:false})});
+  togAd();loadTasks();alert("Order submitted! Waiting for admin approval.");
+  const l=BASE+ADMIN+"?text="+encodeURIComponent("APPROVE TASK\nID: "+uid+"\nPlatform: "+plat+"\nLink: "+u+"\nQty: "+q+"\nPaid: "+t);
+  tg?tg.openTelegramLink(l):window.open(l);
 }
-function sendSS(id,p){if(localStorage.getItem('d_'+id)==='1')return;if(!document.getElementById('f_'+id).files[0])return alert("Select screenshot!");localStorage.setItem('d_'+id,'1');const b=document.getElementById('s_'+id);b.disabled=true;b.innerText="✅ PROOF SENT";go(BASE+ADMIN+"?text="+encodeURIComponent("Follow proof ("+p+" - "+id+"). ID: "+uid));}
-function wd(){const w=document.getElementById('wdW').value;if(bal<10)return alert("Min 10.00 USDT");if(!w)return alert("Enter TRC20 wallet!");go(BASE+ADMIN+"?text="+encodeURIComponent("WITHDRAW REQUEST\nAmount: "+bal+" USDT\nWallet: "+w));}
-</script>
-</body>
-</html>
+function doTask(id,url,rew,qty){
+  const b=document.getElementById('b_'+id);if(b.disabled||done[id])return;
+  window.open(url,"_blank");b.disabled=true;let s=20;
+  const iv=setInterval(()=>{b.innerText="⏳ WAIT "+s+"s...";if(--s<0){clearInterval(iv);save(bal+rew,id,rew);b.innerText="✅ +"+rew+" USDT EARNED";fetch(`${DB}/tasks/${id}.json`,{method:'PATCH',body:JSON.stringify({qty:Math.max(0,qty-1),active:qty-1>0})});setTimeout(()=>document.getElementById('c_'+id)?.remove(),1500);}},1000);
+}
+function sendProof(id,url){
+  if(!document.getElementById('f_'+id).files[0])return alert("Select screenshot first!");
