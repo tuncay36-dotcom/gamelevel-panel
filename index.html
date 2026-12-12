@@ -34,19 +34,16 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
 </style>
 </head>
 <body>
-
 <div class="top">
   <div><b>💎 GameLevel</b><div class="bal" id="bal">0.0000 USDT</div></div>
   <div class="xp" id="xp">Lvl 1 • 0 XP</div>
 </div>
-
 <div class="tabs">
   <div class="tab active" onclick="go(0)">👥 Referrals</div>
   <div class="tab" onclick="go(1)">🏆 Tasks</div>
   <div class="tab" onclick="go(2)">⛏️ Mining</div>
   <div class="tab" onclick="go(3)">💳 Withdraw</div>
 </div>
-
 <div class="panel active" id="p0">
   <div class="card">
     <h3>Invite Friends & Earn</h3>
@@ -57,7 +54,6 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
     </div>
   </div>
 </div>
-
 <div class="panel" id="p1">
   <button class="b-grad" onclick="togP()">📢 Advertise / Promote (TG, YT, IG, TT)</button>
   <div class="card" id="pBox" style="display:none">
@@ -77,7 +73,6 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
   </div>
   <div id="tList"></div>
 </div>
-
 <div class="panel" id="p2">
   <div class="card">
     <div style="display:flex;justify-content:space-between"><h3>Ad-Power Mining</h3><b style="font-size:12px;color:#00d2ff" id="mRate">0.0050 USDT/4h</b></div>
@@ -91,7 +86,6 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
     <button class="b-grad" style="margin-bottom:0" id="mBtn" onclick="mine()">📺 Watch Ad & Start Mining</button>
   </div>
 </div>
-
 <div class="panel" id="p3">
   <div class="card">
     <h3>Withdraw USDT (TRC20)</h3>
@@ -100,76 +94,59 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
     <button class="b-cyan" style="width:100%" onclick="wd()">Request Withdraw</button>
   </div>
 </div>
-
 <script>
-const tg = window.Telegram?.WebApp; if(tg) tg.expand();
-const ADMIN = "Tuncay3615", BOT = "GameLevel_bot", AD_URL = "https://t.me";
-const uid = tg?.initDataUnsafe?.user?.id || Math.floor(100000+Math.random()*900000);
-const refUrl = "https://t.me"+BOT+"?start=ref_"+uid;
-let bal = parseFloat(localStorage.getItem('b')||'0'), xp = parseInt(localStorage.getItem('x')||'0');
-let done = JSON.parse(localStorage.getItem('d')||'[]'), plat='YouTube', rate=40;
-const M_DUR = 14400000; let mStart = parseInt(localStorage.getItem('ms')||'0');
-
-const tasks = [
-  {id:1, t:"Subscribe YouTube Channel", r:0.025, u:"https://youtube.com"},
-  {id:2, t:"Follow on TikTok", r:0.020, u:"https://tiktok.com"},
-  {id:3, t:"Follow on Instagram", r:0.015, u:"https://instagram.com"},
-  {id:4, t:"Join Telegram Channel", r:0.015, u:"https://t.me"},
-  {id:5, t:"Like YouTube Video", r:0.025, u:"https://youtube.com"}
+const tg=window.Telegram?.WebApp;if(tg)tg.expand();
+const ADMIN="Tuncay3615",BOT="GameLevel_bot",AD_URL="https://t.me";
+const uid=tg?.initDataUnsafe?.user?.id||Math.floor(100000+Math.random()*900000);
+const refUrl="https://t.me"+BOT+"?start=ref_"+uid;
+let bal=parseFloat(localStorage.getItem('b')||'0'),xp=parseInt(localStorage.getItem('x')||'0');
+let done=JSON.parse(localStorage.getItem('d')||'[]'),plat='YouTube',rate=40;
+const M_DUR=14400000;let mStart=parseInt(localStorage.getItem('ms')||'0');
+const tasks=[
+  {id:1,t:"Subscribe YouTube Channel",r:0.025,u:"https://youtube.com"},
+  {id:2,t:"Follow on TikTok",r:0.020,u:"https://tiktok.com"},
+  {id:3,t:"Follow on Instagram",r:0.015,u:"https://instagram.com"},
+  {id:4,t:"Join Telegram Channel",r:0.015,u:"https://t.me"},
+  {id:5,t:"Like YouTube Video",r:0.025,u:"https://youtube.com"}
 ];
-
-function animBal(add, addXp){
-  const s = bal; bal = parseFloat((bal+add).toFixed(6)); xp += addXp;
-  localStorage.setItem('b',bal); localStorage.setItem('x',xp);
-  const el = document.getElementById('bal'); el.classList.add('pop');
-  let i = 0; const iv = setInterval(()=>{
-    i++; el.innerText = (s + (bal-s)*(i/15)).toFixed(4) + " USDT";
-    if(i>=15){ clearInterval(iv); el.classList.remove('pop'); ui(); }
-  }, 35);
+function animBal(add,addXp){
+  const s=bal;bal=parseFloat((bal+add).toFixed(6));xp+=addXp;
+  localStorage.setItem('b',bal);localStorage.setItem('x',xp);
+  const el=document.getElementById('bal');el.classList.add('pop');
+  let i=0;const iv=setInterval(()=>{i++;el.innerText=(s+(bal-s)*(i/15)).toFixed(4)+" USDT";if(i>=15){clearInterval(iv);el.classList.remove('pop');ui();}},35);
 }
-
-function mRew(){ return 0.005 * (1 + Math.floor(xp/1000)*0.2); }
-
+function mRew(){return 0.005*(1+Math.floor(xp/1000)*0.2);}
 function ui(){
-  document.getElementById('bal').innerText = bal.toFixed(4)+" USDT";
-  document.getElementById('xp').innerText = "Lvl "+(Math.floor(xp/1000)+1)+" • "+xp+" XP";
-  document.getElementById('mRate').innerText = mRew().toFixed(4)+" USDT/4h";
-  document.getElementById('tList').innerHTML = tasks.map(x=>{
-    const ok = done.includes(x.id);
-    return `<div class="task"><div><b style="font-size:13px">${x.t}</b><br><span style="color:#fbbf24;font-size:12px">+${x.r.toFixed(3)} USDT</span></div><button class="b-dark" style="padding:8px 14px" id="b${x.id}" onclick="run(${x.id},'${x.u}',${x.r})">${ok?'✓ Done':'Open'}</button></div>`;
-  }).join('');
+  document.getElementById('bal').innerText=bal.toFixed(4)+" USDT";
+  document.getElementById('xp').innerText="Lvl "+(Math.floor(xp/1000)+1)+" • "+xp+" XP";
+  document.getElementById('mRate').innerText=mRew().toFixed(4)+" USDT/4h";
+  const box=document.getElementById('tList');box.innerHTML="";
+  tasks.forEach(x=>{
+    const ok=done.includes(x.id);
+    const d=document.createElement('div');d.className='task';
+    const l=document.createElement('div');l.innerHTML='<b style="font-size:13px">'+x.t+'</b><br><span style="color:#fbbf24;font-size:12px">+'+x.r.toFixed(3)+' USDT</span>';
+    const b=document.createElement('button');b.className='b-dark';b.style.padding='8px 14px';b.id='b'+x.id;b.innerText=ok?'✓ Done':'Open';
+    b.onclick=()=>run(x.id,x.u,x.r);
+    d.appendChild(l);d.appendChild(b);box.appendChild(d);
+  });
 }
-
 function run(id,u,r){
-  if(done.includes(id)) return;
-  tg?.openLink ? tg.openLink(u) : window.open(u,'_blank');
+  if(done.includes(id))return;
+  tg?.openLink?tg.openLink(u):window.open(u,'_blank');
   document.getElementById('b'+id).innerText="5s...";
-  setTimeout(()=>{ done.push(id); localStorage.setItem('d',JSON.stringify(done)); animBal(r,50); },5000);
+  setTimeout(()=>{done.push(id);localStorage.setItem('d',JSON.stringify(done));animBal(r,50);},5000);
 }
-
 function mTick(){
-  const st=document.getElementById('mStat'), vl=document.getElementById('mVal'), tm=document.getElementById('mTime'), br=document.getElementById('mBar'), bt=document.getElementById('mBtn');
-  if(!mStart){ st.innerText="PAUSED"; vl.innerText="0.000000 USDT"; tm.innerText="Watch ad to start"; br.style.width="0%"; bt.innerText="📺 Watch Ad & Start Mining"; return; }
-  const el = Math.min(Date.now()-mStart, M_DUR), rt = el/M_DUR, cur = mRew()*rt;
-  vl.innerText = cur.toFixed(6)+" USDT"; br.style.width = (rt*100).toFixed(1)+"%";
-  if(el>=M_DUR){ st.innerText="COMPLETED"; tm.innerText="Ready to claim!"; bt.innerText="💰 Claim +"+cur.toFixed(4)+" USDT"; }
-  else {
-    st.innerText="MINING ACTIVE";
-    const s = Math.ceil((M_DUR-el)/1000);
-    tm.innerText = Math.floor(s/3600)+"h "+Math.floor((s%3600)/60)+"m "+(s%60)+"s left";
-    bt.innerText = "⏳ Mining ("+cur.toFixed(4)+" USDT)";
-  }
+  const st=document.getElementById('mStat'),vl=document.getElementById('mVal'),tm=document.getElementById('mTime'),br=document.getElementById('mBar'),bt=document.getElementById('mBtn');
+  if(!mStart){st.innerText="PAUSED";vl.innerText="0.000000 USDT";tm.innerText="Watch ad to start";br.style.width="0%";bt.innerText="📺 Watch Ad & Start Mining";return;}
+  const el=Math.min(Date.now()-mStart,M_DUR),rt=el/M_DUR,cur=mRew()*rt;
+  vl.innerText=cur.toFixed(6)+" USDT";br.style.width=(rt*100).toFixed(1)+"%";
+  if(el>=M_DUR){st.innerText="COMPLETED";tm.innerText="Ready to claim!";bt.innerText="💰 Claim +"+cur.toFixed(4)+" USDT";}
+  else{st.innerText="MINING ACTIVE";const s=Math.ceil((M_DUR-el)/1000);tm.innerText=Math.floor(s/3600)+"h "+Math.floor((s%3600)/60)+"m "+(s%60)+"s left";bt.innerText="⏳ Mining ("+cur.toFixed(4)+" USDT)";}
 }
-
 function mine(){
-  if(!mStart){
-    tg?.openLink ? tg.openLink(AD_URL) : window.open(AD_URL,'_blank');
-    document.getElementById('mBtn').innerText="Verifying (5s)...";
-    setTimeout(()=>{ mStart=Date.now(); localStorage.setItem('ms',mStart); mTick(); },5000);
-  } else if(Date.now()-mStart >= M_DUR){
-    const r = mRew(); mStart=0; localStorage.setItem('ms','0'); animBal(r,100); mTick();
-  } else { alert("Mining in progress!"); }
+  if(!mStart){tg?.openLink?tg.openLink(AD_URL):window.open(AD_URL,'_blank');document.getElementById('mBtn').innerText="Verifying (5s)...";setTimeout(()=>{mStart=Date.now();localStorage.setItem('ms',mStart);mTick();},5000);}
+  else if(Date.now()-mStart>=M_DUR){const r=mRew();mStart=0;localStorage.setItem('ms','0');animBal(r,100);mTick();}
+  else{alert("Mining in progress!");}
 }
 setInterval(mTick,1000);
-
-function go(i){
