@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,42 +9,64 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
 body{background:#0b0f17;color:#fff;padding:16px;max-width:480px;margin:auto}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.bal{font-size:15px;font-weight:800;color:#fbbf24}
+.bal-wrap{display:flex;align-items:center;gap:8px;margin-top:2px}
+.bal{font-size:17px;font-weight:800;color:#fbbf24;font-variant-numeric:tabular-nums;transition:transform 0.2s}
+.bal.pop{transform:scale(1.12);color:#00e676}
+.toast-add{font-size:11px;font-weight:700;color:#00e676;background:rgba(0,230,118,0.12);border:1px solid rgba(0,230,118,0.3);padding:2px 6px;border-radius:8px;opacity:0;transform:translateY(4px);transition:all 0.3s ease}
+.toast-add.show{opacity:1;transform:translateY(0)}
 .xp{background:#161b26;border:1px solid #262e3d;padding:6px 12px;border-radius:20px;font-size:12px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#141923;border:1px solid #222938;border-radius:16px;padding:4px;margin-bottom:18px}
-.tab{padding:10px 4px;border-radius:12px;text-align:center;font-size:12px;font-weight:600;color:#8b95a5;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#141923;border:1px solid #222938;border-radius:16px;padding:4px;margin-bottom:18px;gap:2px}
+.tab{padding:10px 2px;border-radius:12px;text-align:center;font-size:11px;font-weight:600;color:#8b95a5;cursor:pointer;white-space:nowrap}
 .tab.active{background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff}
 .panel{display:none}.panel.active{display:block}
 .card{background:#141923;border:1px solid #222938;border-radius:16px;padding:16px;margin-bottom:12px}
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.b-dark{background:#1c2331;border:1px solid #2d3748;color:#fff;padding:12px;border-radius:12px;font-weight:700}
-.b-cyan{background:#00d2ff;border:none;color:#000;padding:12px;border-radius:12px;font-weight:700}
-.b-grad{width:100%;background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff;border:none;padding:13px;border-radius:12px;font-weight:700;margin-bottom:12px}
+.b-dark{background:#1c2331;border:1px solid #2d3748;color:#fff;padding:12px;border-radius:12px;font-weight:700;cursor:pointer}
+.b-cyan{background:#00d2ff;border:none;color:#000;padding:12px;border-radius:12px;font-weight:700;cursor:pointer}
+.b-grad{width:100%;background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff;border:none;padding:13px;border-radius:12px;font-weight:700;margin-bottom:12px;cursor:pointer}
 .task{background:#141923;border:1px solid #222938;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;padding:11px;border-radius:10px;margin:6px 0 10px}
 .p-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-.plat{background:#0b0f17;border:1px solid #262e3d;padding:10px;border-radius:10px;text-align:center;font-size:12px}
+.plat{background:#0b0f17;border:1px solid #262e3d;padding:10px;border-radius:10px;text-align:center;font-size:12px;cursor:pointer}
 .plat.active{border-color:#00d2ff;background:#162234}
 .w-box{background:#0b0f17;border:1px dashed #2d3748;padding:10px;border-radius:10px;font-size:11px;word-break:break-all;display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+/* Mining Styles */
+.mine-box{background:#0b0f17;border:1px solid #262e3d;border-radius:14px;padding:18px;text-align:center;margin:12px 0;position:relative;overflow:hidden}
+.mine-box.running{border-color:#00d2ff;box-shadow:0 0 18px rgba(0,210,255,0.15)}
+.mine-counter{font-size:26px;font-weight:800;color:#00e676;font-variant-numeric:tabular-nums;margin:6px 0}
+.mine-sub{font-size:12px;color:#8b95a5}
+.prog-bg{width:100%;height:8px;background:#1c2331;border-radius:10px;overflow:hidden;margin-top:12px}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#00d2ff,#c026d3);transition:width 0.4s linear}
+.badge-live{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;background:#1c2331;color:#8b95a5;margin-bottom:6px}
+.badge-live.on{background:rgba(0,230,118,0.15);color:#00e676;border:1px solid rgba(0,230,118,0.3)}
 </style>
 </head>
 <body>
 
 <div class="top">
-  <div><b>💎 GameLevel</b><div class="bal" id="bal">0.000 USDT</div></div>
+  <div>
+    <b>💎 GameLevel</b>
+    <div class="bal-wrap">
+      <div class="bal" id="bal">0.0000 USDT</div>
+      <div class="toast-add" id="toastAdd">+0.0000</div>
+    </div>
+  </div>
   <div class="xp" id="xp">Lvl 1 • 0 XP</div>
 </div>
 
 <div class="tabs">
   <div class="tab active" onclick="go(0)">👥 Referrals</div>
   <div class="tab" onclick="go(1)">🏆 Tasks</div>
-  <div class="tab" onclick="go(2)">💳 Withdraw</div>
+  <div class="tab" onclick="go(2)">⛏️ Mining</div>
+  <div class="tab" onclick="go(3)">💳 Withdraw</div>
 </div>
 
+<!-- 0: REFERRALS -->
 <div class="panel active" id="p0">
   <div class="card">
     <h3>Invite Friends & Earn</h3>
-    <p style="font-size:13px;color:#8b95a5;margin-top:6px">Earn <b>%15</b> from tasks and <b>%10</b> from ad orders!</p>
+    <p style="font-size:13px;color:#8b95a5;margin-top:6px">Earn <b>15%</b> from tasks, <b>10%</b> from mining & <b>10%</b> from ad orders!</p>
     <div class="btn-row">
       <button class="b-dark" onclick="copyR()">📋 Copy Link</button>
       <button class="b-cyan" onclick="shareR()">Share</button>
@@ -52,31 +74,53 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
   </div>
 </div>
 
+<!-- 1: TASKS & ADVERTISE -->
 <div class="panel" id="p1">
   <button class="b-grad" onclick="togP()">📢 Advertise / Promote (TG, YT, IG, TT)</button>
   <div class="card" id="pBox" style="display:none">
-    <h4>Sayfa / Kanal Ekle (Min. 10 USDT)</h4>
+    <h4>Add Page / Channel (Min. 10 USDT)</h4>
     <div class="p-grid">
       <div class="plat active" onclick="setP(this,'YouTube',40)">YouTube<br><b style="color:#00e676">1K = 40$</b></div>
       <div class="plat" onclick="setP(this,'TikTok',30)">TikTok<br><b style="color:#00e676">1K = 30$</b></div>
       <div class="plat" onclick="setP(this,'Instagram',25)">Instagram<br><b style="color:#00e676">1K = 25$</b></div>
       <div class="plat" onclick="setP(this,'Telegram',25)">Telegram<br><b style="color:#00e676">1K = 25$</b></div>
     </div>
-    <select id="srv"><option>Takipçi / Abone</option><option>Beğeni</option></select>
-    <input id="oLink" placeholder="Sayfa veya Kanal Linki (https://...)">
-    <input type="number" id="oQty" value="500" oninput="calc()" placeholder="Miktar">
-    <div style="display:flex;justify-content:space-between;margin:8px 0"><span>Tutar:</span><b style="color:#00e676" id="oTot">20.00 USDT</b></div>
-    <div class="w-box"><span id="wAd">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</span><button class="b-cyan" style="padding:5px 8px" onclick="copyW()">Kopyala</button></div>
-    <button class="b-grad" style="margin-top:12px;margin-bottom:0" onclick="sendO()">Ödemeyi Yaptım, Dekont Gönder ➔</button>
+    <select id="srv"><option>Followers / Subscribers</option><option>Likes</option></select>
+    <input id="oLink" placeholder="Page or Channel Link (https://...)">
+    <input type="number" id="oQty" value="500" oninput="calc()" placeholder="Quantity">
+    <div style="display:flex;justify-content:space-between;margin:8px 0"><span>Total:</span><b style="color:#00e676" id="oTot">20.00 USDT</b></div>
+    <div class="w-box"><span id="wAd">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</span><button class="b-cyan" style="padding:5px 8px" onclick="copyW()">Copy</button></div>
+    <button class="b-grad" style="margin-top:12px;margin-bottom:0" onclick="sendO()">I Have Paid, Send Receipt ➔</button>
   </div>
   <div id="tList"></div>
 </div>
 
+<!-- 2: AD-SUPPORTED USDT MINING -->
 <div class="panel" id="p2">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>Ad-Power USDT Mining</h3>
+      <span style="font-size:11px;color:#00d2ff;font-weight:700" id="mRateTxt">0.0050 USDT / 4h</span>
+    </div>
+    <p style="font-size:12px;color:#8b95a5;margin-top:6px">Watch a sponsored ad to activate 4 hours of mining power. Higher levels increase your mining speed.</p>
+    
+    <div class="mine-box" id="mineBox">
+      <div class="badge-live" id="mineBadge">● PAUSED</div>
+      <div class="mine-counter" id="mineVal">0.000000 USDT</div>
+      <div class="mine-sub" id="mineTime">Open the ad to start mining</div>
+      <div class="prog-bg"><div class="prog-fill" id="mineProg"></div></div>
+    </div>
+
+    <button class="b-grad" style="margin-bottom:0" id="mineBtn" onclick="handleMining()">📺 Watch Ad & Start Mining</button>
+  </div>
+</div>
+
+<!-- 3: WITHDRAW -->
+<div class="panel" id="p3">
   <div class="card">
     <h3>Withdraw USDT (TRC20)</h3>
     <p style="font-size:12px;color:#8b95a5;margin:6px 0">Min: <b>10.00 USDT</b> • Network Fee: <b>1.50 USDT</b></p>
-    <input id="wdW" placeholder="USDT (TRC20) Cüzdan Adresiniz (T...)">
+    <input id="wdW" placeholder="Your USDT (TRC20) Wallet Address (T...)">
     <button class="b-cyan" style="width:100%" onclick="wd()">Request Withdraw</button>
   </div>
 </div>
@@ -84,10 +128,19 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
 <script>
 const tg = window.Telegram?.WebApp; if(tg) tg.expand();
 const ADMIN = "Tuncay3615", BOT = "GameLevel_bot";
+const SPONSOR_AD_URL = "https://t.me"; // Set your sponsor ad/channel link here
+
 const uid = tg?.initDataUnsafe?.user?.id || Math.floor(100000+Math.random()*900000);
 const refUrl = "https://t.me"+BOT+"?start=ref_"+uid;
-let bal = parseFloat(localStorage.getItem('b')||'0'), xp = parseInt(localStorage.getItem('x')||'0');
-let done = JSON.parse(localStorage.getItem('d')||'[]'), plat='YouTube', rate=40;
+
+let bal = parseFloat(localStorage.getItem('b')||'0');
+let xp = parseInt(localStorage.getItem('x')||'0');
+let done = JSON.parse(localStorage.getItem('d')||'[]');
+let plat='YouTube', rate=40;
+
+// Mining Variables (4-hour cycle)
+const MINE_DURATION = 4 * 60 * 60 * 1000; 
+let mineStart = parseInt(localStorage.getItem('mStart')||'0');
 
 const tasks = [
   {id:1, t:"Subscribe YouTube Channel", r:0.025, u:"https://youtube.com"},
@@ -97,48 +150,51 @@ const tasks = [
   {id:5, t:"Like YouTube Video", r:0.025, u:"https://youtube.com"}
 ];
 
+// Live Animated Balance Counter
+function addBalanceAnimated(amount, xpGain = 0) {
+  const startBal = bal;
+  bal = parseFloat((bal + amount).toFixed(6));
+  xp += xpGain;
+  localStorage.setItem('b', bal);
+  localStorage.setItem('x', xp);
+
+  const balEl = document.getElementById('bal');
+  const toastEl = document.getElementById('toastAdd');
+  
+  balEl.classList.add('pop');
+  toastEl.innerText = `+${amount.toFixed(4)} USDT`;
+  toastEl.classList.add('show');
+
+  const duration = 650;
+  const startTime = performance.now();
+
+  function step(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    const current = startBal + (bal - startBal) * progress;
+    balEl.innerText = current.toFixed(4) + " USDT";
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    } else {
+      balEl.innerText = bal.toFixed(4) + " USDT";
+      setTimeout(() => balEl.classList.remove('pop'), 200);
+    }
+  }
+  requestAnimationFrame(step);
+
+  setTimeout(() => toastEl.classList.remove('show'), 2200);
+  ui();
+}
+
+function getLevel() {
+  return Math.floor(xp / 1000) + 1;
+}
+
+function getMiningRewardPerCycle() {
+  // 0.0050 USDT per 4h at Lvl 1, +20% speed per level
+  const lvl = getLevel();
+  return 0.0050 * (1 + (lvl - 1) * 0.2);
+}
+
 function ui(){
-  document.getElementById('bal').innerText = bal.toFixed(3)+" USDT";
-  document.getElementById('xp').innerText = "Lvl "+(Math.floor(xp/1000)+1)+" • "+xp+" XP";
-  document.getElementById('tList').innerHTML = tasks.map(x=>{
-    const ok = done.includes(x.id);
-    return `<div class="task"><div><b style="font-size:13px">${x.t}</b><br><span style="color:#fbbf24;font-size:12px">+${x.r.toFixed(3)} USDT</span></div><button class="b-dark" style="padding:8px 14px" id="b${x.id}" onclick="run(${x.id},'${x.u}',${x.r})">${ok?'✓ Done':'Open'}</button></div>`;
-  }).join('');
-}
-function run(id,u,r){
-  if(done.includes(id)) return;
-  tg?.openLink ? tg.openLink(u) : window.open(u,'_blank');
-  document.getElementById('b'+id).innerText="5s...";
-  setTimeout(()=>{bal+=r;xp+=50;done.push(id);localStorage.setItem('b',bal);localStorage.setItem('x',xp);localStorage.setItem('d',JSON.stringify(done));ui();},5000);
-}
-function go(i){
-  document.querySelectorAll('.tab').forEach((e,n)=>e.classList.toggle('active',n===i));
-  document.querySelectorAll('.panel').forEach((e,n)=>e.classList.toggle('active',n===i));
-}
-function copyR(){navigator.clipboard.writeText(refUrl);alert("Link kopyalandı!");}
-function shareR(){const u="https://t.me"+encodeURIComponent(refUrl)+"&text="+encodeURIComponent("GameLevel ile görev yap USDT kazan!");tg?.openTelegramLink?tg.openTelegramLink(u):window.open(u);}
-function togP(){const b=document.getElementById('pBox');b.style.display=b.style.display==='none'?'block':'none';}
-function setP(el,p,r){document.querySelectorAll('.plat').forEach(e=>e.classList.remove('active'));el.classList.add('active');plat=p;rate=r;calc();}
-function calc(){const t=((parseFloat(document.getElementById('oQty').value)||0)/1000)*rate;document.getElementById('oTot').innerText=t.toFixed(2)+" USDT";return t;}
-function copyW(){navigator.clipboard.writeText(document.getElementById('wAd').innerText);alert("Cüzdan kopyalandı!");}
-function sendO(){
-  const t=calc(), l=document.getElementById('oLink').value.trim(), q=document.getElementById('oQty').value, s=document.getElementById('srv').value;
-  if(t<10) return alert("Minimum 10 USDT olmalıdır!");
-  if(!l) return alert("Link girin!");
-  const m=`Yeni Sipariş:\nPlatform: ${plat}\nHizmet: ${s}\nMiktar: ${q}\nLink: ${l}\nTutar: ${t.toFixed(2)} USDT\n\nDekont aşağıdadır 👇`;
-  const u="https://t.me"+ADMIN+"?text="+encodeURIComponent(m);
-  tg?.openTelegramLink?tg.openTelegramLink(u):window.open(u);
-}
-function wd(){
-  const w=document.getElementById('wdW').value.trim();
-  if(bal<10) return alert("Minimum çekim 10 USDT!");
-  if(!w.startsWith('T')||w.length<30) return alert("Geçerli TRC20 adresi girin!");
-  const m=`Çekim Talebi:\nID: ${uid}\nBakiye: ${bal.toFixed(2)} USDT\nAğ Ücreti: -1.50 USDT\nNet: ${(bal-1.5).toFixed(2)} USDT\nCüzdan: ${w}`;
-  bal=0;localStorage.setItem('b','0');ui();
-  const u="https://t.me"+ADMIN+"?text="+encodeURIComponent(m);
-  tg?.openTelegramLink?tg.openTelegramLink(u):window.open(u);
-}
-ui();
-</script>
-</body>
-</html>
+  document.getElementById('bal').innerText = bal.toFixed(4)+" USDT";
+  document.getElementById('xp').innerText = "Lvl "+getLevel()+" • "+xp+" XP";
