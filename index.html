@@ -30,8 +30,6 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
 .plat{background:#0b0f17;border:1px solid #262e3d;padding:10px;border-radius:10px;text-align:center;font-size:12px;cursor:pointer}
 .plat.active{border-color:#00d2ff;background:#162234}
 .w-box{background:#0b0f17;border:1px dashed #2d3748;padding:10px;border-radius:10px;font-size:11px;word-break:break-all;display:flex;justify-content:space-between;align-items:center;gap:8px}
-
-/* Mining Styles */
 .mine-box{background:#0b0f17;border:1px solid #262e3d;border-radius:14px;padding:18px;text-align:center;margin:12px 0;position:relative;overflow:hidden}
 .mine-box.running{border-color:#00d2ff;box-shadow:0 0 18px rgba(0,210,255,0.15)}
 .mine-counter{font-size:26px;font-weight:800;color:#00e676;font-variant-numeric:tabular-nums;margin:6px 0}
@@ -62,7 +60,6 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
   <div class="tab" onclick="go(3)">💳 Withdraw</div>
 </div>
 
-<!-- 0: REFERRALS -->
 <div class="panel active" id="p0">
   <div class="card">
     <h3>Invite Friends & Earn</h3>
@@ -74,7 +71,6 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
   </div>
 </div>
 
-<!-- 1: TASKS & ADVERTISE -->
 <div class="panel" id="p1">
   <button class="b-grad" onclick="togP()">📢 Advertise / Promote (TG, YT, IG, TT)</button>
   <div class="card" id="pBox" style="display:none">
@@ -95,7 +91,6 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
   <div id="tList"></div>
 </div>
 
-<!-- 2: AD-SUPPORTED USDT MINING -->
 <div class="panel" id="p2">
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -115,7 +110,6 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
   </div>
 </div>
 
-<!-- 3: WITHDRAW -->
 <div class="panel" id="p3">
   <div class="card">
     <h3>Withdraw USDT (TRC20)</h3>
@@ -126,21 +120,24 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
 </div>
 
 <script>
-const tg = window.Telegram?.WebApp; if(tg) tg.expand();
-const ADMIN = "Tuncay3615", BOT = "GameLevel_bot";
-const SPONSOR_AD_URL = "https://t.me"; // Set your sponsor ad/channel link here
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) tg.expand();
 
-const uid = tg?.initDataUnsafe?.user?.id || Math.floor(100000+Math.random()*900000);
-const refUrl = "https://t.me"+BOT+"?start=ref_"+uid;
+const ADMIN = "Tuncay3615";
+const BOT = "GameLevel_bot";
+const SPONSOR_AD_URL = "https://t.me";
 
-let bal = parseFloat(localStorage.getItem('b')||'0');
-let xp = parseInt(localStorage.getItem('x')||'0');
-let done = JSON.parse(localStorage.getItem('d')||'[]');
-let plat='YouTube', rate=40;
+const uid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : Math.floor(100000 + Math.random() * 900000);
+const refUrl = "https://t.me" + BOT + "?start=ref_" + uid;
 
-// Mining Variables (4-hour cycle)
-const MINE_DURATION = 4 * 60 * 60 * 1000; 
-let mineStart = parseInt(localStorage.getItem('mStart')||'0');
+let bal = parseFloat(localStorage.getItem('b') || '0');
+let xp = parseInt(localStorage.getItem('x') || '0');
+let done = JSON.parse(localStorage.getItem('d') || '[]');
+let plat = 'YouTube';
+let rate = 40;
+
+const MINE_DURATION = 4 * 60 * 60 * 1000;
+let mineStart = parseInt(localStorage.getItem('mStart') || '0');
 
 const tasks = [
   {id:1, t:"Subscribe YouTube Channel", r:0.025, u:"https://youtube.com"},
@@ -150,11 +147,10 @@ const tasks = [
   {id:5, t:"Like YouTube Video", r:0.025, u:"https://youtube.com"}
 ];
 
-// Live Animated Balance Counter
-function addBalanceAnimated(amount, xpGain = 0) {
+function addBalanceAnimated(amount, xpGain) {
   const startBal = bal;
   bal = parseFloat((bal + amount).toFixed(6));
-  xp += xpGain;
+  xp += (xpGain || 0);
   localStorage.setItem('b', bal);
   localStorage.setItem('x', xp);
 
@@ -162,7 +158,7 @@ function addBalanceAnimated(amount, xpGain = 0) {
   const toastEl = document.getElementById('toastAdd');
   
   balEl.classList.add('pop');
-  toastEl.innerText = `+${amount.toFixed(4)} USDT`;
+  toastEl.innerText = "+" + amount.toFixed(4) + " USDT";
   toastEl.classList.add('show');
 
   const duration = 650;
@@ -176,12 +172,12 @@ function addBalanceAnimated(amount, xpGain = 0) {
       requestAnimationFrame(step);
     } else {
       balEl.innerText = bal.toFixed(4) + " USDT";
-      setTimeout(() => balEl.classList.remove('pop'), 200);
+      setTimeout(function() { balEl.classList.remove('pop'); }, 200);
     }
   }
   requestAnimationFrame(step);
 
-  setTimeout(() => toastEl.classList.remove('show'), 2200);
+  setTimeout(function() { toastEl.classList.remove('show'); }, 2200);
   ui();
 }
 
@@ -190,11 +186,11 @@ function getLevel() {
 }
 
 function getMiningRewardPerCycle() {
-  // 0.0050 USDT per 4h at Lvl 1, +20% speed per level
   const lvl = getLevel();
   return 0.0050 * (1 + (lvl - 1) * 0.2);
 }
 
-function ui(){
-  document.getElementById('bal').innerText = bal.toFixed(4)+" USDT";
-  document.getElementById('xp').innerText = "Lvl "+getLevel()+" • "+xp+" XP";
+function ui() {
+  document.getElementById('bal').innerText = bal.toFixed(4) + " USDT";
+  document.getElementById('xp').innerText = "Lvl " + getLevel() + " • " + xp + " XP";
+  document.getElementById('mRateTxt').innerText = getMiningRewardPerCycle().toFixed(4) + " USDT / 4h";
