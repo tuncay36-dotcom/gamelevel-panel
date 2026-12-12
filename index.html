@@ -43,14 +43,14 @@ input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;p
   <div class="card" style="border-color:#fbbf24">
     <h3>🎬 Watch Ad & Earn (Unlimited)</h3>
     <p style="color:#fbbf24;font-weight:800;margin:6px 0">+0.002 USDT per ad</p>
-    <button class="btn b-grn" id="mBtn" onclick="watchMonetag()">▶️ WATCH AD (+0.002 USDT)</button>
+    <button class="btn b-grn" id="mBtn" onclick="watchMonetag()">▶️ WATCH AD (+0.008 USDT)</button>
   </div>
   <button class="btn b-grad" style="margin:0 0 12px" onclick="tog('adBox')">📢 ADVERTISE (BALANCE / USDT)</button>
   <div class="card" id="adBox" style="display:none">
     <h3>Order Followers / Views</h3>
     <select id="plat" onchange="calc()">
-      <option value="40">YouTube (1K = 40 USDT)</option><option value="30">TikTok (1K = 30 USDT)</option>
-      <option value="25">Instagram (1K = 25 USDT)</option><option value="25">Telegram (1K = 25 USDT)</option>
+      <option value="4">YouTube (1K = 4 USDT)</option><option value="3">TikTok (1K = 3 USDT)</option>
+      <option value="2">Instagram (1K = 2 USDT)</option><option value="2">Telegram (1K = 2 USDT)</option>
     </select>
     <input id="oUrl" placeholder="Paste Channel / Video Link">
     <input type="number" id="oQty" value="500" oninput="calc()" placeholder="Quantity">
@@ -116,7 +116,7 @@ function watchMonetag(){
   if(typeof window.show_12480529!=='function')return msg("Ad is loading, please try again in 3 seconds!");
   busy=true;const b=$('mBtn');b.disabled=true;
   window.show_12480529().then(async()=>{
-    await updBal(0.002,null,0.15);msg("+0.002 USDT added to your balance!");busy=false;
+    await updBal(0.008,null,0.15);msg("+0.008 USDT added to your balance!");busy=false;
     adCd=15;const iv=setInterval(()=>{b.innerText=`⏳ NEXT AD IN ${adCd--}s`;if(adCd<0){clearInterval(iv);b.disabled=false;b.innerText='▶️ WATCH AD (+0.002 USDT)';}},1000);
   }).catch(()=>{busy=false;b.disabled=false;msg("Ad skipped or unavailable right now.");});
 }
