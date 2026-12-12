@@ -118,26 +118,26 @@ input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;p
 </div>
 
 <script>
-const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 if (tg) tg.expand();
 
-const ADMIN = "Tuncay3615";
-const BOT = "GameLevel_bot";
-const SPONSOR_AD_URL = "https://t.me";
+var ADMIN = "Tuncay3615";
+var BOT = "GameLevel_bot";
+var SPONSOR_AD_URL = "https://t.me";
 
-const uid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : Math.floor(100000 + Math.random() * 900000);
-const refUrl = "https://t.me" + BOT + "?start=ref_" + uid;
+var uid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : Math.floor(100000 + Math.random() * 900000);
+var refUrl = "https://t.me" + BOT + "?start=ref_" + uid;
 
-let bal = parseFloat(localStorage.getItem('b') || '0');
-let xp = parseInt(localStorage.getItem('x') || '0');
-let done = JSON.parse(localStorage.getItem('d') || '[]');
-let plat = 'YouTube';
-let rate = 40;
+var bal = parseFloat(localStorage.getItem('b') || '0');
+var xp = parseInt(localStorage.getItem('x') || '0');
+var done = JSON.parse(localStorage.getItem('d') || '[]');
+var plat = 'YouTube';
+var rate = 40;
 
-const MINE_DURATION = 4 * 60 * 60 * 1000;
-let mineStart = parseInt(localStorage.getItem('mStart') || '0');
+var MINE_DURATION = 4 * 60 * 60 * 1000;
+var mineStart = parseInt(localStorage.getItem('mStart') || '0');
 
-const tasks = [
+var tasks = [
   {id:1, t:"Subscribe YouTube Channel", r:0.025, u:"https://youtube.com"},
   {id:2, t:"Follow on TikTok", r:0.020, u:"https://tiktok.com"},
   {id:3, t:"Follow on Instagram", r:0.015, u:"https://instagram.com"},
@@ -146,24 +146,24 @@ const tasks = [
 ];
 
 function addBalanceAnimated(amount, xpGain) {
-  const startBal = bal;
+  var startBal = bal;
   bal = parseFloat((bal + amount).toFixed(6));
   xp += (xpGain || 0);
   localStorage.setItem('b', bal);
   localStorage.setItem('x', xp);
 
-  const balEl = document.getElementById('bal');
-  const toastEl = document.getElementById('toastAdd');
+  var balEl = document.getElementById('bal');
+  var toastEl = document.getElementById('toastAdd');
   balEl.classList.add('pop');
   toastEl.innerText = "+" + amount.toFixed(4) + " USDT";
   toastEl.classList.add('show');
 
-  const duration = 650;
-  const startTime = performance.now();
+  var duration = 650;
+  var startTime = performance.now();
 
   function step(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
-    const current = startBal + (bal - startBal) * progress;
+    var progress = Math.min((now - startTime) / duration, 1);
+    var current = startBal + (bal - startBal) * progress;
     balEl.innerText = current.toFixed(4) + " USDT";
     if (progress < 1) {
       requestAnimationFrame(step);
@@ -182,7 +182,7 @@ function getLevel() {
 }
 
 function getMiningRewardPerCycle() {
-  const lvl = getLevel();
+  var lvl = getLevel();
   return 0.0050 * (1 + (lvl - 1) * 0.2);
 }
 
@@ -191,4 +191,5 @@ function ui() {
   document.getElementById('xp').innerText = "Lvl " + getLevel() + " • " + xp + " XP";
   document.getElementById('mRateTxt').innerText = getMiningRewardPerCycle().toFixed(4) + " USDT / 4h";
 
-  const listEl = document.getElementById('tList');
+  var listEl = document.getElementById('tList');
+  listEl.innerHTML = '';
