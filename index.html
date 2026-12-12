@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameLevel</title>
+<script src="https://telegram.org"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  body{background:#0b0f17;color:#fff;padding:16px;max-width:480px;margin:auto}
+  .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:38px;height:38px;border-radius:50%;background:#132338;border:1px solid #1e3a5f;display:flex;align-items:center;justify-content:center;color:#00d2ff;font-size:18px}
+  .brand-name{font-size:16px;font-weight:700}
+  .bal-text{font-size:14px;font-weight:800;color:#fbbf24}
+  .xp-badge{background:#161b26;border:1px solid #262e3d;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;color:#cbd5e1}
+  .seg-wrap{display:grid;grid-template-columns:repeat(3,1fr);background:#141923;border:1px solid #222938;border-radius:16px;padding:4px;margin-bottom:18px}
+  .seg{padding:10px 4px;border-radius:12px;text-align:center;font-size:12px;font-weight:600;color:#8b95a5;cursor:pointer;transition:.2s}
+  .seg.active{background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff;font-weight:700}
+  .seg span{display:block;font-size:15px;margin-bottom:2px}
+  .panel{display:none}
+  .panel.active{display:block}
+  .card{background:#141923;border:1px solid #222938;border-radius:16px;padding:18px;margin-bottom:14px}
+  .card h3{font-size:16px;font-weight:700;margin-bottom:6px}
+  .card p{font-size:13px;color:#8b95a5;margin-bottom:16px;line-height:1.4}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn-dark{background:#1c2331;border:1px solid #2d3748;color:#fff;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer}
+  .btn-cyan{background:#00d2ff;border:none;color:#000;padding:12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer}
+  .btn-promo{width:100%;background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff;border:none;padding:13px;border-radius:12px;font-size:13px;font-weight:700;margin-bottom:14px;cursor:pointer}
+  .task{background:#141923;border:1px solid #222938;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .task h4{font-size:13px;margin-bottom:3px}
+  .task span{font-size:12px;color:#fbbf24;font-weight:700}
+  .t-btn{background:#1c2331;border:1px solid #2d3748;color:#fff;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
+  .t-btn.done{color:#10b981;border-color:#065f46;background:#064e3b33}
+  label{display:block;font-size:12px;color:#8b95a5;margin:10px 0 5px}
+  input,select{width:100%;background:#0b0f17;border:1px solid #262e3d;color:#fff;padding:11px;border-radius:10px;font-size:13px;outline:none}
+  .plat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+  .plat{background:#0b0f17;border:1px solid #262e3d;padding:10px;border-radius:10px;text-align:center;cursor:pointer;font-size:12px}
+  .plat.active{border-color:#00d2ff;background:#162234}
+  .plat b{display:block;color:#00e676;margin-top:2px}
+  .wallet-box{background:#0b0f17;border:1px dashed #2d3748;padding:10px;border-radius:10px;font-size:11px;word-break:break-all;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">
+    <div class="logo">💎</div>
+    <div>
+      <div class="brand-name">GameLevel</div>
+      <div class="bal-text" id="balText">0.000 USDT</div>
+    </div>
+  </div>
+  <div class="xp-badge" id="xpText">Lvl 1 • 0 XP</div>
+</div>
+
+<div class="seg-wrap">
+  <div class="seg active" onclick="switchSeg(0)"><span>👥</span>Referrals</div>
+  <div class="seg" onclick="switchSeg(1)"><span>🏆</span>Tasks</div>
+  <div class="seg" onclick="switchSeg(2)"><span>💳</span>Withdraw</div>
+</div>
+
+<div class="panel active" id="seg0">
+  <div class="card">
+    <h3>Invite Friends & Earn</h3>
+    <p>Share your link to invite players. Earn <b>%15</b> from their tasks and <b>%10</b> from their ad orders!</p>
+    <div class="btn-row">
+      <button class="btn-dark" onclick="copyRef()">📋 Copy Link</button>
+      <button class="btn-cyan" onclick="shareRef()">Share</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="seg1">
+  <button class="btn-promo" onclick="togglePromo()">📢 Advertise / Promote (TG, YT, IG, TT)</button>
+
+  <div class="card" id="promoBox" style="display:none">
+    <h3>Sayfa / Kanal Ekle (Min. 10 USDT)</h3>
+    <div class="plat-grid">
+      <div class="plat active" onclick="setPlat(this,'YouTube',40)">YouTube<b>1K = 40 USDT</b></div>
+      <div class="plat" onclick="setPlat(this,'TikTok',30)">TikTok<b>1K = 30 USDT</b></div>
+      <div class="plat" onclick="setPlat(this,'Instagram',25)">Instagram<b>1K = 25 USDT</b></div>
+      <div class="plat" onclick="setPlat(this,'Telegram',25)">Telegram<b>1K = 25 USDT</b></div>
+    </div>
+    <label>İşlem Türü</label>
+    <select id="srv"><option>Takipçi / Abone</option><option>Beğeni</option></select>
+    <label>Sayfa / Kanal Linki</label>
+    <input type="text" id="ordLink" placeholder="https://...">
+    <label>İstenen Miktar (Elle Girin)</label>
+    <input type="number" id="ordQty" value="500" oninput="calcOrd()">
+    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px">
+      <span style="color:#8b95a5">Ödenecek Tutar:</span>
+      <strong style="color:#00e676" id="ordTotal">20.00 USDT</strong>
+    </div>
+    <label>USDT (TRC20) Cüzdan Adresi</label>
+    <div class="wallet-box">
+      <span id="wAddr">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</span>
+      <button class="btn-cyan" style="padding:5px 8px;font-size:11px" onclick="copyW()">Kopyala</button>
+    </div>
+    <button class="btn-promo" style="margin-top:12px;margin-bottom:0" onclick="sendOrder()">Ödemeyi Yaptım, Dekont Gönder ➔</button>
+  </div>
+
+  <div id="tasksContainer"></div>
+</div>
+
+<div class="panel" id="seg2">
+  <div class="card">
+    <h3>Withdraw USDT (TRC20)</h3>
+    <p>Minimum withdrawal: <b>10.00 USDT</b>. Network fee (<b>1.50 USDT</b>) is deducted automatically.</p>
+    <label>Your USDT (TRC20) Wallet Address</label>
+    <input type="text" id="wdWallet" placeholder="T...">
+    <button class="btn-cyan" style="width:100%;margin-top:14px" onclick="reqWithdraw()">Request Withdraw</button>
+  </div>
+</div>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) tg.expand();
+
+  const ADMIN_USERNAME = "Tuncay3615";
+  const BOT_USERNAME = "GameLevel_bot";
+
+  const uid = tg?.initDataUnsafe?.user?.id || Math.floor(100000 + Math.random() * 900000);
+  const myRefLink = "https://t.me" + BOT_USERNAME + "?start=ref_" + uid;
+
+  let bal = parseFloat(localStorage.getItem('gl_bal') || '0');
+  let xp = parseInt(localStorage.getItem('gl_xp') || '0');
+  let done = JSON.parse(localStorage.getItem('gl_done') || '[]');
+  let curPlat = 'YouTube', curRate = 40;
+
+  const taskList = [
+    { id: 1, title: "Subscribe YouTube Channel", rew: 0.025, url: "https://youtube.com" },
+    { id: 2, title: "Follow Creator on TikTok", rew: 0.020, url: "https://tiktok.com" },
+    { id: 3, title: "Follow Page on Instagram", rew: 0.015, url: "https://instagram.com" },
+    { id: 4, title: "Join Telegram Channel", rew: 0.015, url: "https://t.me" },
+    { id: 5, title: "Like YouTube Video", rew: 0.025, url: "https://youtube.com" }
+  ];
+
+  function openExternal(url) {
+    if (tg && tg.openLink) tg.openLink(url);
+    else window.open(url, '_blank');
+  }
+
+  function openTg(url) {
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+    else window.open(url, '_blank');
+  }
+
+  function updateUI() {
+    document.getElementById('balText').innerText = bal.toFixed(3) + " USDT";
+    const lvl = Math.floor(xp / 1000) + 1;
+    document.getElementById('xpText').innerText = "Lvl " + lvl + " • " + xp + " XP";
+    document.getElementById('tasksContainer').innerHTML = taskList.map(t => {
+      const ok = done.includes(t.id);
+      return '<div class="task">' +
+        '<div><h4>' + t.title + '</h4><span>+' + t.rew.toFixed(3) + ' USDT</span></div>' +
+        '<button class="t-btn ' + (ok ? 'done' : '') + '" id="tb_' + t.id + '" onclick="runTask(' + t.id + ',\'' + t.url + '\',' + t.rew + ')">' +
+        (ok ? '✓ Completed' : 'Open') +
+        '</button></div>';
+    }).join('');
+  }
+
+  function runTask(id, url, rew) {
+    if (done.includes(id)) return;
+    openExternal(url);
+    const b = document.getElementById('tb_' + id);
+    b.innerText = "5s...";
+    setTimeout(() => {
+      bal += rew;
+      xp += 50;
+      done.push(id);
+      localStorage.setItem('gl_bal', bal.toFixed(3));
+      localStorage.setItem('gl_xp', xp);
+      localStorage.setItem('gl_done', JSON.stringify(done));
+      updateUI();
+    }, 5000);
+  }
+
+  function switchSeg(i) {
+    document.querySelectorAll('.seg').forEach((s, idx) => s.classList.toggle('active', idx === i));
+    document.querySelectorAll('.panel').forEach((p, idx) => p.classList.toggle('active', idx === i));
+  }
+
+  function copyRef() {
+    navigator.clipboard.writeText(myRefLink);
+    alert("Referans linkiniz kopyalandı!");
+  }
+
+  function shareRef() {
+    const shareUrl = "https://t.me" + encodeURIComponent(myRefLink) + "&text=" + encodeURIComponent("GameLevel ile görev yap, arkadaşlarını davet et ve USDT kazan!");
+    openTg(shareUrl);
+  }
+
+  function togglePromo() {
+    const box = document.getElementById('promoBox');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function setPlat(el, name, rate) {
+    document.querySelectorAll('.plat').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    curPlat = name; curRate = rate;
+    calcOrd();
+  }
+
+  function calcOrd() {
