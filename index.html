@@ -1,22 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>GameLevel</title>
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#0b0f17;color:#fff;padding:16px;max-width:480px;margin:auto;font-size:16px}
+body{background:#0b0f17;color:#fff;padding:16px;max-width:480px;margin:auto}
 .bal{font-size:24px;font-weight:900;color:#fbbf24;margin-bottom:16px}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#141923;padding:6px;border-radius:14px;margin-bottom:16px}
-.tab{padding:14px 4px;border-radius:10px;text-align:center;font-size:15px;font-weight:800;color:#9ca3af;cursor:pointer}
+.tab{padding:14px 4px;border-radius:10px;text-align:center;font-weight:800;color:#9ca3af;cursor:pointer}
 .tab.active{background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff}
 .panel{display:none}.panel.active{display:block}
 .card{background:#141923;border:1px solid #262e3d;border-radius:16px;padding:18px;margin-bottom:14px}
 .btn{width:100%;padding:16px;border-radius:12px;font-size:16px;font-weight:800;border:none;cursor:pointer;margin-top:10px}
-.b-cyan{background:#00d2ff;color:#000}
-.b-dark{background:#1f2937;color:#fff;border:1px solid #374151}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.b-cyan{background:#00d2ff;color:#000}.b-dark{background:#1f2937;color:#fff;border:1px solid #374151}
 .b-grad{background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff}
 .badge{display:inline-block;background:#7f1d1d;color:#fca5a5;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:800;margin:8px 0}
 input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;padding:14px;border-radius:10px;font-size:16px;margin-top:8px}
@@ -24,15 +23,12 @@ input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;p
 </style>
 </head>
 <body>
-
 <div><b>💎 GameLevel</b><div class="bal" id="bal">0.000 USDT</div></div>
-
 <div class="tabs">
   <div class="tab active" onclick="tab(0)">👥 Referrals</div>
   <div class="tab" onclick="tab(1)">🏆 Tasks</div>
   <div class="tab" onclick="tab(2)">💳 Withdraw</div>
 </div>
-
 <div class="panel active" id="p0">
   <div class="card">
     <h2>Invite Friends & Earn</h2>
@@ -42,16 +38,13 @@ input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;p
     <button class="btn b-cyan" onclick="shareR()">🚀 SHARE ON TELEGRAM</button>
   </div>
 </div>
-
 <div class="panel" id="p1">
-  <button class="btn b-grad" style="margin-top:0;margin-bottom:14px" onclick="togAd()">📢 ADVERTISE (USDT ONLY)</button>
+  <button class="btn b-grad" style="margin:0 0 14px" onclick="togAd()">📢 ADVERTISE (USDT ONLY)</button>
   <div class="card" id="adBox" style="display:none">
     <h3>Order Followers / Views</h3>
     <select id="plat" onchange="calc()">
-      <option value="40">YouTube (1K = 40 USDT)</option>
-      <option value="30">TikTok (1K = 30 USDT)</option>
-      <option value="25">Instagram (1K = 25 USDT)</option>
-      <option value="25">Telegram (1K = 25 USDT)</option>
+      <option value="40">YouTube (1K = 40 USDT)</option><option value="30">TikTok (1K = 30 USDT)</option>
+      <option value="25">Instagram (1K = 25 USDT)</option><option value="25">Telegram (1K = 25 USDT)</option>
     </select>
     <input id="oUrl" placeholder="Paste Channel / Video Link">
     <input type="number" id="oQty" value="500" oninput="calc()" placeholder="Quantity">
@@ -60,23 +53,8 @@ input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;p
     <button class="btn b-dark" onclick="copyW()">📋 COPY USDT ADDRESS</button>
     <button class="btn b-cyan" onclick="sendAd()">✅ I PAID, SEND ORDER</button>
   </div>
-
-  <div class="card">
-    <h3>▶️ Watch YouTube Video (20s)</h3>
-    <p style="color:#fbbf24;font-weight:800;margin:6px 0">+0.025 USDT</p>
-    <button class="btn b-cyan" id="wBtn" onclick="watch()">▶️ WATCH 20 SECONDS</button>
-  </div>
-
-  <div class="card">
-    <h3>🔔 Subscribe / Follow Channel</h3>
-    <div class="badge">📸 SCREENSHOT REQUIRED</div>
-    <p style="color:#fbbf24;font-weight:800;margin-bottom:6px">+0.050 USDT (Manual Check)</p>
-    <button class="btn b-dark" onclick="openSub()">1. GO & SUBSCRIBE</button>
-    <input type="file" id="ss" accept="image/*">
-    <button class="btn b-grad" onclick="sendSS()">2. UPLOAD & SEND PROOF</button>
-  </div>
+  <div id="adList"></div>
 </div>
-
 <div class="panel" id="p2">
   <div class="card">
     <h3>Withdraw USDT (TRC20)</h3>
@@ -85,65 +63,40 @@ input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;p
     <button class="btn b-cyan" onclick="wd()">💸 REQUEST WITHDRAW</button>
   </div>
 </div>
-
 <script>
 const tg=window.Telegram?.WebApp;if(tg)tg.expand();
-const BASE="https://"+"t.me/",ADMIN="Tuncay3615",BOT="GameLevel_bot";
+const BASE="https://t.me",ADMIN="Tuncay3615",BOT="GameLevel_bot";
 const uid=tg?.initDataUnsafe?.user?.id||Math.floor(100000+Math.random()*900000);
 const ref=BASE+BOT+"?start=ref_"+uid;
 let bal=parseFloat(localStorage.getItem('b')||'0');
-document.getElementById('rLink').value=ref;
-document.getElementById('bal').innerText=bal.toFixed(3)+" USDT";
+document.getElementById('rLink').value=ref;document.getElementById('bal').innerText=bal.toFixed(3)+" USDT";
 
-function tab(n){
-  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));
-  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));
-}
-function copyR(){
-  const el=document.getElementById('rLink');el.select();el.setSelectionRange(0,99999);
-  navigator.clipboard?.writeText(ref);document.execCommand('copy');
-  tg?tg.showAlert("Referral link copied!"):alert("Referral link copied!");
-}
-function shareR(){
-  const u=BASE+"share/url?url="+encodeURIComponent(ref)+"&text="+encodeURIComponent("Join GameLevel and earn USDT!");
-  tg?tg.openTelegramLink(u):window.open(u);
-}
+fetch('reklamlar.json?t='+Date.now()).then(r=>r.json()).then(l=>{
+  const box=document.getElementById('adList'),v=Array.isArray(l)?l.filter(x=>x?.id&&x?.url?.startsWith('http')):[];
+  if(!v.length){box.innerHTML=`<div class="card" style="text-align:center;color:#9ca3af">No active tasks right now.</div>`;return;}
+  v.forEach(x=>{
+    const d=localStorage.getItem('d_'+x.id)==='1';
+    box.innerHTML+=x.tur==='izle'
+      ?`<div class="card"><h3>▶️ Watch ${x.platform} (20s)</h3><p style="color:#fbbf24;font-weight:800;margin:6px 0">+0.025 USDT</p><button class="btn b-cyan" id="b_${x.id}" ${d?'disabled':''} onclick="watch('${x.id}','${x.url}')">${d?'✅ COMPLETED':'▶️ WATCH 20 SECONDS'}</button></div>`
+      :`<div class="card"><h3>🔔 Follow ${x.platform}</h3><div class="badge">📸 SCREENSHOT REQUIRED</div><p style="color:#fbbf24;font-weight:800;margin-bottom:6px">+0.050 USDT</p><button class="btn b-dark" ${d?'disabled':''} onclick="window.open('${x.url}','_blank')">1. GO & FOLLOW</button><input type="file" id="f_${x.id}" accept="image/*" ${d?'disabled':''}><button class="btn b-grad" id="s_${x.id}" ${d?'disabled':''} onclick="sendSS('${x.id}','${x.platform}')">${d?'✅ PROOF SENT':'2. UPLOAD & SEND PROOF'}</button></div>`;
+  });
+}).catch(()=>document.getElementById('adList').innerHTML=`<div class="card" style="text-align:center;color:#9ca3af">No active tasks right now.</div>`);
+
+const go=u=>tg?tg.openTelegramLink(u):window.open(u);
+function tab(n){document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));}
+function copyR(){const e=document.getElementById('rLink');e.select();navigator.clipboard?.writeText(ref);document.execCommand('copy');tg?tg.showAlert("Copied!"):alert("Copied!");}
+function shareR(){go(BASE+"share/url?url="+encodeURIComponent(ref)+"&text="+encodeURIComponent("Join GameLevel and earn USDT!"));}
 function togAd(){const b=document.getElementById('adBox');b.style.display=b.style.display==='none'?'block':'none';}
-function calc(){
-  const r=parseFloat(document.getElementById('plat').value),q=parseFloat(document.getElementById('oQty').value)||0;
-  document.getElementById('tot').innerText=((q/1000)*r).toFixed(2)+" USDT";
+function calc(){document.getElementById('tot').innerText=(((parseFloat(document.getElementById('oQty').value)||0)/1000)*parseFloat(document.getElementById('plat').value)).toFixed(2)+" USDT";}
+function copyW(){navigator.clipboard?.writeText(document.getElementById('wAd').innerText);tg?tg.showAlert("Address Copied!"):alert("Address Copied!");}
+function sendAd(){const u=document.getElementById('oUrl').value;if(!u)return alert("Enter link!");go(BASE+ADMIN+"?text="+encodeURIComponent("NEW AD ORDER\nLink: "+u+"\nQty: "+document.getElementById('oQty').value+"\nPaid: "+document.getElementById('tot').innerText));}
+function watch(id,url){
+  const b=document.getElementById('b_'+id);if(b.disabled||localStorage.getItem('d_'+id)==='1')return;
+  b.disabled=true;window.open(url,"_blank");let s=20;
+  const iv=setInterval(()=>{b.innerText="⏳ WAIT "+s+"s...";if(--s<0){clearInterval(iv);if(localStorage.getItem('d_'+id)!=='1'){localStorage.setItem('d_'+id,'1');bal=parseFloat((bal+0.025).toFixed(3));localStorage.setItem('b',bal);document.getElementById('bal').innerText=bal.toFixed(3)+" USDT";}b.innerText="✅ COMPLETED";}},1000);
 }
-function copyW(){
-  navigator.clipboard?.writeText(document.getElementById('wAd').innerText);
-  tg?tg.showAlert("USDT Address Copied!"):alert("USDT Address Copied!");
-}
-function sendAd(){
-  const u=document.getElementById('oUrl').value,q=document.getElementById('oQty').value,t=document.getElementById('tot').innerText;
-  if(!u)return alert("Please enter your link!");
-  const link=BASE+ADMIN+"?text="+encodeURIComponent("NEW AD ORDER\nLink: "+u+"\nQty: "+q+"\nPaid: "+t);
-  tg?tg.openTelegramLink(link):window.open(link);
-}
-function watch(){
-  const btn=document.getElementById('wBtn');if(btn.disabled)return;
-  window.open("https://"+"youtube.com","_blank");btn.disabled=true;let s=20;
-  const iv=setInterval(()=>{
-    btn.innerText="⏳ WAIT "+s+"s...";s--;
-    if(s<0){clearInterval(iv);bal=parseFloat((bal+0.025).toFixed(3));localStorage.setItem('b',bal);document.getElementById('bal').innerText=bal.toFixed(3)+" USDT";btn.innerText="✅ +0.025 USDT EARNED";}
-  },1000);
-}
-function openSub(){window.open("https://"+"youtube.com","_blank");}
-function sendSS(){
-  if(!document.getElementById('ss').files[0])return alert("Please select your screenshot first!");
-  const link=BASE+ADMIN+"?text="+encodeURIComponent("Hello! Here is my subscription screenshot proof for approval. ID: "+uid);
-  tg?tg.openTelegramLink(link):window.open(link);
-}
-function wd(){
-  const w=document.getElementById('wdW').value;
-  if(bal<10)return alert("Minimum withdraw is 10.00 USDT");
-  if(!w)return alert("Enter your TRC20 wallet!");
-  const link=BASE+ADMIN+"?text="+encodeURIComponent("WITHDRAW REQUEST\nAmount: "+bal+" USDT\nWallet: "+w);
-  tg?tg.openTelegramLink(link):window.open(link);
-}
+function sendSS(id,p){if(localStorage.getItem('d_'+id)==='1')return;if(!document.getElementById('f_'+id).files[0])return alert("Select screenshot!");localStorage.setItem('d_'+id,'1');const b=document.getElementById('s_'+id);b.disabled=true;b.innerText="✅ PROOF SENT";go(BASE+ADMIN+"?text="+encodeURIComponent("Follow proof ("+p+" - "+id+"). ID: "+uid));}
+function wd(){const w=document.getElementById('wdW').value;if(bal<10)return alert("Min 10.00 USDT");if(!w)return alert("Enter TRC20 wallet!");go(BASE+ADMIN+"?text="+encodeURIComponent("WITHDRAW REQUEST\nAmount: "+bal+" USDT\nWallet: "+w));}
 </script>
 </body>
 </html>
