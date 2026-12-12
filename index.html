@@ -7,45 +7,40 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:#0b0f17;color:#fff;padding:16px;max-width:480px;margin:auto}
-.bal{font-size:24px;font-weight:900;color:#fbbf24;margin-bottom:16px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#141923;padding:6px;border-radius:14px;margin-bottom:16px}
-.tab{padding:14px 4px;border-radius:10px;text-align:center;font-weight:800;color:#9ca3af;cursor:pointer}
+.bal{font-size:24px;font-weight:900;color:#fbbf24;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#141923;padding:6px;border-radius:14px;margin-bottom:14px}
+.tab{padding:12px 4px;border-radius:10px;text-align:center;font-weight:800;color:#9ca3af;cursor:pointer;font-size:14px}
 .tab.active{background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff}
 .panel{display:none}.panel.active{display:block}
-.card{background:#141923;border:1px solid #262e3d;border-radius:16px;padding:18px;margin-bottom:14px}
-.btn{width:100%;padding:16px;border-radius:12px;font-size:16px;font-weight:800;border:none;cursor:pointer;margin-top:10px}
+.card{background:#141923;border:1px solid #262e3d;border-radius:16px;padding:16px;margin-bottom:12px}
+.btn{width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:800;border:none;cursor:pointer;margin-top:8px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .b-cyan{background:#00d2ff;color:#000}.b-dark{background:#1f2937;color:#fff;border:1px solid #374151}
-.b-grad{background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff}
-.badge{display:inline-block;background:#7f1d1d;color:#fca5a5;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:800;margin:8px 0}
-input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;padding:14px;border-radius:10px;font-size:16px;margin-top:8px}
-.w-box{background:#0b0f17;padding:12px;border-radius:10px;font-size:13px;word-break:break-all;margin-top:10px;border:1px dashed #4b5563}
+.b-grad{background:linear-gradient(90deg,#00d2ff,#c026d3);color:#fff}.b-grn{background:#00e676;color:#000}
+.badge{display:inline-block;background:#7f1d1d;color:#fca5a5;padding:5px 8px;border-radius:8px;font-size:12px;font-weight:800;margin:6px 0}
+input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;padding:12px;border-radius:10px;font-size:15px;margin-top:8px}
+.w-box{background:#0b0f17;padding:10px;border-radius:10px;font-size:12px;word-break:break-all;margin-top:8px;border:1px dashed #4b5563}
 </style>
 </head>
 <body>
 <div><b>💎 GameLevel</b><div class="bal" id="bal">0.000 USDT</div></div>
-
-<div class="card" id="admBox" style="display:none;border-color:#00d2ff">
-  <h3>🔒 YÖNETİCİ PANELİ</h3>
-  <div id="admList" style="margin-top:10px">Yükleniyor...</div>
-</div>
-
+<div class="card" id="admBox" style="display:none;border-color:#00d2ff"><h3>🔒 YÖNETİCİ PANELİ</h3><div id="admList">Yükleniyor...</div></div>
 <div class="tabs">
   <div class="tab active" onclick="tab(0)">👥 Referrals</div>
   <div class="tab" onclick="tab(1)">🏆 Tasks</div>
-  <div class="tab" onclick="tab(2)">💳 Withdraw</div>
+  <div class="tab" onclick="tab(2)">💳 Wallet</div>
 </div>
 <div class="panel active" id="p0">
   <div class="card">
-    <h2>Invite Friends & Earn</h2>
-    <p style="color:#9ca3af;margin:10px 0">Earn 15% from friend tasks & 10% from ad orders!</p>
+    <h3>Invite Friends & Earn</h3>
+    <p style="color:#9ca3af;font-size:13px;margin:8px 0">Earn 15% from friend tasks & 10% from ad orders! | Invited: <b id="refCnt" style="color:#00d2ff">0</b></p>
     <input id="rLink" readonly onclick="this.select()">
     <button class="btn b-dark" onclick="copyR()">📋 COPY REFERRAL LINK</button>
     <button class="btn b-cyan" onclick="shareR()">🚀 SHARE ON TELEGRAM</button>
   </div>
 </div>
 <div class="panel" id="p1">
-  <button class="btn b-grad" style="margin:0 0 14px" onclick="togAd()">📢 ADVERTISE (USDT ONLY)</button>
+  <button class="btn b-grad" style="margin:0 0 12px" onclick="tog('adBox')">📢 ADVERTISE (BALANCE / USDT)</button>
   <div class="card" id="adBox" style="display:none">
     <h3>Order Followers / Views</h3>
     <select id="plat" onchange="calc()">
@@ -54,17 +49,24 @@ input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;p
     </select>
     <input id="oUrl" placeholder="Paste Channel / Video Link">
     <input type="number" id="oQty" value="500" oninput="calc()" placeholder="Quantity">
-    <div style="margin-top:12px;font-size:18px">Total: <b style="color:#00e676" id="tot">20.00 USDT</b></div>
-    <div class="w-box">USDT (TRC20):<br><b id="wAd">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</b></div>
+    <div style="margin-top:10px;font-size:16px">Total: <b style="color:#00e676" id="tot">20.00 USDT</b></div>
+    <button class="btn b-grn" onclick="sendAd(true)">💎 PAY WITH EARNED BALANCE</button>
+    <div class="w-box">OR Pay USDT (TRC20):<br><b id="wAd">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</b></div>
     <button class="btn b-dark" onclick="copyW()">📋 COPY USDT ADDRESS</button>
-    <button class="btn b-cyan" onclick="sendAd()">✅ I PAID, SEND ORDER</button>
+    <button class="btn b-cyan" onclick="sendAd(false)">✅ PAID TRC20, SEND ORDER</button>
   </div>
   <div id="adList"></div>
 </div>
 <div class="panel" id="p2">
   <div class="card">
-    <h3>Withdraw USDT (TRC20)</h3>
-    <p style="color:#9ca3af;margin:8px 0">Minimum: <b>10.00 USDT</b></p>
+    <h3>➕ Deposit USDT (TRC20)</h3>
+    <div class="w-box">Send USDT to:<br><b>TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</b></div>
+    <input type="number" id="depAmt" placeholder="Amount Sent (USDT)">
+    <button class="btn b-grn" onclick="reqDep()">✅ I PAID, NOTIFY ADMIN</button>
+  </div>
+  <div class="card">
+    <h3>💸 Withdraw USDT (TRC20)</h3>
+    <p style="color:#9ca3af;font-size:13px;margin:6px 0">Minimum: <b>10.00 USDT</b></p>
     <input id="wdW" placeholder="Your TRC20 Wallet (T...)">
     <button class="btn b-cyan" onclick="wd()">💸 REQUEST WITHDRAW</button>
   </div>
@@ -73,70 +75,64 @@ input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;p
 const tg=window.Telegram?.WebApp;if(tg)tg.expand();
 const BASE="https://t.me",ADMIN="Tuncay3615",BOT="GameLevel_bot";
 const DB="https://firebaseio.com";
-const uid=tg?.initDataUnsafe?.user?.id||Math.floor(100000+Math.random()*900000);
-const ref=BASE+BOT+"?start=ref_"+uid;
-let bal=parseFloat(localStorage.getItem('b')||'0');
-const isAdm=location.search.includes('admin=Tuncay3615');
-document.getElementById('rLink').value=ref;document.getElementById('bal').innerText=bal.toFixed(3)+" USDT";
-if(isAdm)document.getElementById('admBox').style.display='block';
+let uid=String(tg?.initDataUnsafe?.user?.id||localStorage.getItem('fixed_uid')||'');
+if(!uid){uid='u'+Math.floor(1000000+Math.random()*9000000);localStorage.setItem('fixed_uid',uid);}
+const sp=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('tgWebAppStartParam')||new URLSearchParams(location.search).get('ref')||'';
+const rawInv=sp.replace('ref_','').replace(/[^a-zA-Z0-9]/g,'');
+const ref=BASE+BOT+"?startapp=ref_"+uid,$=id=>document.getElementById(id);
+const isAdm=location.search.includes('admin=Tuncay3615'),go=u=>tg?tg.openTelegramLink(u):window.open(u,'_blank'),msg=t=>tg?tg.showAlert(t):alert(t);
+let bal=0,doneMap={},inviter='',busy=false;$('rLink').value=ref;if(isAdm)$('admBox').style.display='block';
 
-function loadAds(){
-  fetch(DB+'.json?t='+Date.now()).then(r=>r.json()).then(data=>{
-    const box=document.getElementById('adList'),adm=document.getElementById('admList');
-    box.innerHTML='';if(isAdm)adm.innerHTML='';
-    const entries=data?Object.entries(data):[];
-    let ac=0;
-    entries.forEach(([k,x])=>{
-      if(!x||!x.url)return;
-      const rem=parseInt(x.rem!==undefined?x.rem:x.qty)||0,tot=parseInt(x.qty)||0;
-      if(isAdm){
-        adm.innerHTML+=`<div style="border-top:1px solid #374151;padding-top:10px;margin-top:10px">
-          <div style="font-size:13px;word-break:break-all"><b>${x.plat}</b> | Kalan: <b>${rem}/${tot}</b> | ${x.status}<br>${x.url}</div>
-          ${x.status!=='aktif'?`<button class="btn b-cyan" style="padding:10px" onclick="setAd('${k}','aktif')">✅ ONAYLA</button>`:''}
-          <button class="btn b-dark" style="padding:10px" onclick="delAd('${k}')">🗑️ SİL</button>
-        </div>`;
-      }
-      if(x.status==='aktif'&&rem>0){
-        ac++;
-        const d=localStorage.getItem('d_'+k)==='1';
-        box.innerHTML+=x.plat==='YouTube'
-          ?`<div class="card"><h3>▶️ Watch ${x.plat} (20s)</h3><p style="color:#fbbf24;font-weight:800;margin:6px 0">+0.025 USDT (Kalan: ${rem}/${tot})</p><button class="btn b-cyan" id="b_${k}" ${d?'disabled':''} onclick="watch('${k}','${x.url}',${rem})">${d?'✅ COMPLETED':'▶️ WATCH 20 SECONDS'}</button></div>`
-          :`<div class="card"><h3>🔔 Follow ${x.plat}</h3><div class="badge">📸 SCREENSHOT REQUIRED</div><p style="color:#fbbf24;font-weight:800;margin-bottom:6px">+0.050 USDT (Kalan: ${rem}/${tot})</p><button class="btn b-dark" ${d?'disabled':''} onclick="window.open('${x.url}','_blank')">1. GO & FOLLOW</button><input type="file" id="f_${k}" accept="image/*" ${d?'disabled':''}><button class="btn b-grad" id="s_${k}" ${d?'disabled':''} onclick="sendSS('${k}','${x.plat}',${rem})">${d?'✅ PROOF SENT':'2. UPLOAD & SEND PROOF'}</button></div>`;
-      }
-    });
-    if(!ac)box.innerHTML='<div class="card" style="text-align:center;color:#9ca3af">No active tasks right now.</div>';
-    if(isAdm&&!entries.length)adm.innerHTML='<p style="color:#9ca3af">Reklam yok.</p>';
-  }).catch(()=>{document.getElementById('adList').innerHTML='<div class="card" style="text-align:center;color:#9ca3af">No active tasks right now.</div>';});
+async function syncUser(){
+  let r=await fetch(`${DB}/users/${uid}.json?t=${Date.now()}`).then(x=>x.json()).catch(()=>null);
+  if(!r){
+    r={bal:0,inv:(rawInv&&rawInv!==uid)?rawInv:'',refs:0};
+    await fetch(`${DB}/users/${uid}.json`,{method:'PUT',body:JSON.stringify(r)});
+    if(r.inv){const rc=parseInt(await fetch(`${DB}/users/${r.inv}/refs.json`).then(x=>x.json()).catch(()=>0))||0;await fetch(`${DB}/users/${r.inv}.json`,{method:'PATCH',body:JSON.stringify({refs:rc+1})});}
+  }
+  bal=parseFloat(r.bal||0);doneMap=r.done||{};inviter=r.inv||'';$('bal').innerText=bal.toFixed(3)+" USDT";$('refCnt').innerText=r.refs||0;return r;
 }
-loadAds();
+async function payInv(rate,baseAmt){
+  if(!inviter||inviter===uid||baseAmt<=0)return;
+  const ib=parseFloat(await fetch(`${DB}/users/${inviter}/bal.json`).then(r=>r.json()).catch(()=>0))||0;
+  await fetch(`${DB}/users/${inviter}.json`,{method:'PATCH',body:JSON.stringify({bal:parseFloat((ib+baseAmt*rate).toFixed(4))})});
+}
+async function updBal(diff,doneKey,commRate=0){
+  const u=await syncUser();if(doneKey&&u.done?.[doneKey])return false;
+  if(diff<0&&bal+diff<-0.0001)return false;
+  bal=Math.max(0,bal+diff);const body={bal:parseFloat(bal.toFixed(4))};
+  if(doneKey){doneMap[doneKey]=Date.now();body.done=doneMap;}
+  await fetch(`${DB}/users/${uid}.json`,{method:'PATCH',body:JSON.stringify(body)});
+  if(commRate>0&&diff>0)await payInv(commRate,diff);
+  $('bal').innerText=bal.toFixed(3)+" USDT";return true;
+}
 
-function setAd(k,st){fetch(`${DB}/${k}.json`,{method:'PATCH',body:JSON.stringify({status:st})}).then(loadAds);}
-function delAd(k){fetch(`${DB}/${k}.json`,{method:'DELETE'}).then(loadAds);}
-function decRem(k,r){const nr=Math.max(0,r-1);fetch(`${DB}/${k}.json`,{method:'PATCH',body:JSON.stringify({rem:nr,status:nr===0?'bitti':'aktif'})}).then(loadAds);}
-
-const go=u=>tg?tg.openTelegramLink(u):window.open(u);
-function tab(n){document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));}
-function copyR(){const e=document.getElementById('rLink');e.select();navigator.clipboard?.writeText(ref);document.execCommand('copy');tg?tg.showAlert("Copied!"):alert("Copied!");}
-function shareR(){go(BASE+"share/url?url="+encodeURIComponent(ref)+"&text="+encodeURIComponent("Join GameLevel and earn USDT!"));}
-function togAd(){const b=document.getElementById('adBox');b.style.display=b.style.display==='none'?'block':'none';}
-function calc(){document.getElementById('tot').innerText=(((parseFloat(document.getElementById('oQty').value)||0)/1000)*parseFloat(document.getElementById('plat').value)).toFixed(2)+" USDT";}
-function copyW(){navigator.clipboard?.writeText(document.getElementById('wAd').innerText);tg?tg.showAlert("Address Copied!"):alert("Address Copied!");}
-function sendAd(){
-  const u=document.getElementById('oUrl').value.trim(),q=parseInt(document.getElementById('oQty').value)||0,t=document.getElementById('tot').innerText;
-  if(!u||q<=0)return alert("Enter link & qty!");
-  const p=document.getElementById('plat').options[document.getElementById('plat').selectedIndex].text.split(' ')[0];
-  fetch(DB+'.json',{method:'POST',body:JSON.stringify({plat:p,url:u,qty:q,rem:q,tot:t,status:'bekliyor'})}).then(()=>{
-    loadAds();
-    go(BASE+ADMIN+"?text="+encodeURIComponent("NEW AD ORDER\nPlatform: "+p+"\nLink: "+u+"\nQty: "+q+"\nPaid: "+t));
+async function loadAll(){
+  await syncUser();
+  const [ads,reqs]=await Promise.all([fetch(`${DB}/ads.json?t=${Date.now()}`).then(r=>r.json()).catch(()=>({})),isAdm?fetch(`${DB}/reqs.json?t=${Date.now()}`).then(r=>r.json()).catch(()=>({})):{}]);
+  const box=$('adList'),adm=$('admList');box.innerHTML='';if(isAdm)adm.innerHTML='<b>--- İLANLAR ---</b>';let ac=0;
+  Object.entries(ads||{}).forEach(([k,x])=>{
+    if(!x||!x.url)return;const rem=parseInt(x.rem??x.qty)||0,tot=parseInt(x.qty)||0;
+    if(isAdm)adm.innerHTML+=`<div style="border-top:1px solid #374151;padding:8px 0;font-size:12px"><b>${x.plat}</b> (${rem}/${tot}) [${x.status}]<br>${x.url}${x.status!=='aktif'?`<button class="btn b-cyan" style="padding:8px" onclick="appAd('${k}','${x.uid||''}',${parseFloat(x.tot)||0})">✅ ONAYLA</button>`:''}<button class="btn b-dark" style="padding:8px" onclick="del('ads/${k}')">🗑️ SİL</button></div>`;
+    if(x.status==='aktif'&&rem>0){
+      ac++;const d=!!doneMap[k];
+      box.innerHTML+=x.plat==='YouTube'
+        ?`<div class="card"><h3>▶️ Watch ${x.plat} (20s)</h3><p style="color:#fbbf24;font-weight:800;margin:6px 0">+0.025 USDT (${rem}/${tot})</p><button class="btn b-cyan" id="b_${k}" ${d?'disabled':''} onclick="watch('${k}','${x.url}')">${d?'✅ COMPLETED':'▶️ WATCH 20 SECONDS'}</button></div>`
+        :`<div class="card"><h3>🔔 Follow ${x.plat}</h3><div class="badge">📸 SCREENSHOT REQUIRED</div><p style="color:#fbbf24;font-weight:800;margin-bottom:6px">+0.050 USDT (${rem}/${tot})</p><button class="btn b-dark" ${d?'disabled':''} onclick="window.open('${x.url}','_blank')">1. GO & FOLLOW</button><input type="file" id="f_${k}" accept="image/*" ${d?'disabled':''}><button class="btn b-grad" id="s_${k}" ${d?'disabled':''} onclick="sendSS('${k}','${x.plat}')">${d?'✅ PROOF SENT':'2. UPLOAD & SEND PROOF'}</button></div>`;
+    }
   });
+  if(!ac)box.innerHTML='<div class="card" style="text-align:center;color:#9ca3af">No active tasks right now.</div>';
+  if(isAdm){
+    adm.innerHTML+='<br><b>--- YATIRIM / ÇEKİM ---</b>';
+    Object.entries(reqs||{}).forEach(([k,r])=>{if(r)adm.innerHTML+=`<div style="border-top:1px solid #374151;padding:8px 0;font-size:12px"><b>${r.type}</b> | ID:${r.uid} | <b>${r.amt} USDT</b><br>${r.info||''}${r.type==='DEPOSIT'?`<button class="btn b-grn" style="padding:8px" onclick="appDep('${k}','${r.uid}',${r.amt})">✅ BAKİYE EKLE</button>`:''}<button class="btn b-dark" style="padding:8px" onclick="del('reqs/${k}')">🗑️ KAPAT</button></div>`;});
+  }
 }
-function watch(id,url,rem){
-  const b=document.getElementById('b_'+id);if(b.disabled||localStorage.getItem('d_'+id)==='1')return;
-  b.disabled=true;window.open(url,"_blank");let s=20;
-  const iv=setInterval(()=>{b.innerText="⏳ WAIT "+s+"s...";if(--s<0){clearInterval(iv);if(localStorage.getItem('d_'+id)!=='1'){localStorage.setItem('d_'+id,'1');bal=parseFloat((bal+0.025).toFixed(3));localStorage.setItem('b',bal);document.getElementById('bal').innerText=bal.toFixed(3)+" USDT";decRem(id,rem);}b.innerText="✅ COMPLETED";}},1000);
+loadAll();
+
+const del=p=>fetch(`${DB}/${p}.json`,{method:'DELETE'}).then(loadAll);
+async function appAd(k,adUid,cost){
+  await fetch(`${DB}/ads/${k}.json`,{method:'PATCH',body:JSON.stringify({status:'aktif'})});
+  const uInv=adUid?await fetch(`${DB}/users/${adUid}/inv.json`).then(r=>r.json()).catch(()=>''):'';
+  if(uInv&&cost>0){const ib=parseFloat(await fetch(`${DB}/users/${uInv}/bal.json`).then(r=>r.json()).catch(()=>0))||0;await fetch(`${DB}/users/${uInv}.json`,{method:'PATCH',body:JSON.stringify({bal:parseFloat((ib+cost*0.10).toFixed(4))})});}
+  loadAll();
 }
-function sendSS(id,p,rem){if(localStorage.getItem('d_'+id)==='1')return;if(!document.getElementById('f_'+id).files[0])return alert("Select screenshot!");localStorage.setItem('d_'+id,'1');const b=document.getElementById('s_'+id);b.disabled=true;b.innerText="✅ PROOF SENT";decRem(id,rem);go(BASE+ADMIN+"?text="+encodeURIComponent("Follow proof ("+p+" - "+id+"). ID: "+uid));}
-function wd(){const w=document.getElementById('wdW').value;if(bal<10)return alert("Min 10.00 USDT");if(!w)return alert("Enter TRC20 wallet!");go(BASE+ADMIN+"?text="+encodeURIComponent("WITHDRAW REQUEST\nAmount: "+bal+" USDT\nWallet: "+w));}
-</script>
-</body>
-</html>
