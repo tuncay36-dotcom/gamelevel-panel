@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>GameLevel</title>
-<script>document.write('<scr'+'ipt src="https://telegram'+'.org/js/telegram-web-app.js"></scr'+'ipt>');</script>
+<script>document.write('<scr'+'ipt src="https://telegram'+'.org/js/telegram-web-app.js"></scr'+'ipt><scr'+'ipt src="//libtl'+'.com/sdk.js" data-zone="12480529" data-sdk="show_12480529"></scr'+'ipt>');</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:#0b0f17;color:#fff;padding:16px;max-width:480px;margin:auto}
@@ -40,6 +40,11 @@ input,select{width:100%;background:#0b0f17;border:1px solid #374151;color:#fff;p
   </div>
 </div>
 <div class="panel" id="p1">
+  <div class="card" style="border-color:#fbbf24">
+    <h3>🎬 Watch Ad & Earn (Unlimited)</h3>
+    <p style="color:#fbbf24;font-weight:800;margin:6px 0">+0.002 USDT per ad</p>
+    <button class="btn b-grn" id="mBtn" onclick="watchMonetag()">▶️ WATCH AD (+0.002 USDT)</button>
+  </div>
   <button class="btn b-grad" style="margin:0 0 12px" onclick="tog('adBox')">📢 ADVERTISE (BALANCE / USDT)</button>
   <div class="card" id="adBox" style="display:none">
     <h3>Order Followers / Views</h3>
@@ -81,7 +86,7 @@ const sp=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).g
 const rawInv=sp.replace('ref_','').replace(/[^a-zA-Z0-9]/g,'');
 const ref=BASE+BOT+"?startapp=ref_"+uid,$=id=>document.getElementById(id);
 const isAdm=location.search.includes('admin=Tuncay3615'),go=u=>tg?tg.openTelegramLink(u):window.open(u,'_blank'),msg=t=>tg?tg.showAlert(t):alert(t);
-let bal=0,doneMap={},inviter='',busy=false;$('rLink').value=ref;if(isAdm)$('admBox').style.display='block';
+let bal=0,doneMap={},inviter='',busy=false,adCd=0;$('rLink').value=ref;if(isAdm)$('admBox').style.display='block';
 async function syncUser(){
   let r=await fetch(`${DB}/users/${uid}.json?t=${Date.now()}`).then(x=>x.json()).catch(()=>null);
   if(!r){
@@ -104,6 +109,16 @@ async function updBal(diff,doneKey,commRate=0){
   await fetch(`${DB}/users/${uid}.json`,{method:'PATCH',body:JSON.stringify(body)});
   if(commRate>0&&diff>0)await payInv(commRate,diff);
   $('bal').innerText=bal.toFixed(3)+" USDT";return true;
+}
+
+function watchMonetag(){
+  if(busy||adCd>0)return;
+  if(typeof window.show_12480529!=='function')return msg("Ad is loading, please try again in 3 seconds!");
+  busy=true;const b=$('mBtn');b.disabled=true;
+  window.show_12480529().then(async()=>{
+    await updBal(0.002,null,0.15);msg("+0.002 USDT added to your balance!");busy=false;
+    adCd=15;const iv=setInterval(()=>{b.innerText=`⏳ NEXT AD IN ${adCd--}s`;if(adCd<0){clearInterval(iv);b.disabled=false;b.innerText='▶️ WATCH AD (+0.002 USDT)';}},1000);
+  }).catch(()=>{busy=false;b.disabled=false;msg("Ad skipped or unavailable right now.");});
 }
 
 async function loadAll(){
